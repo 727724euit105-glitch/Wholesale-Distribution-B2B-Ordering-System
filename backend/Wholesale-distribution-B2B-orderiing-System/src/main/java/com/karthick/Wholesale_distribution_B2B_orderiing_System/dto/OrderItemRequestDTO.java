@@ -1,9 +1,15 @@
 package com.karthick.Wholesale_distribution_B2B_orderiing_System.dto;
 
-public class OrderItemRequestDTO {
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Positive;
 
+public class OrderItemRequestDTO {
+    @NotNull
     private Long orderId;
+    @NotNull
     private Long productId;
+    @NotNull
+    @Positive
     private Integer quantity;
 
     public Long getOrderId() {

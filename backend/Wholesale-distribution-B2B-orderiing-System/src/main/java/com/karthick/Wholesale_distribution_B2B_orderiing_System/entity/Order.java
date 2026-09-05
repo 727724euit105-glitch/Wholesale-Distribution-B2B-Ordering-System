@@ -10,7 +10,8 @@ public class Order {
     @GeneratedValue(strategy=GenerationType.IDENTITY)
     private Long id;
     private LocalDate orderDate;
-    private String status;
+    @Enumerated(EnumType.STRING)
+    private OrderStatus status;
     private Double totalAmount;
 
     @ManyToOne
@@ -33,11 +34,11 @@ public class Order {
         this.orderDate = orderDate;
     }
 
-    public String getStatus() {
+    public OrderStatus getStatus() {
         return status;
     }
 
-    public void setStatus(String status) {
+    public void setStatus(OrderStatus status) {
         this.status = status;
     }
 

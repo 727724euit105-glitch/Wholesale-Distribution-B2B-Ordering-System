@@ -12,10 +12,16 @@ public class OrderItem {
     @JoinColumn(name = "order_id")
     private Order order;
     @ManyToOne
+    @JoinColumn(name = "product_id")
     private Product product;
     private Integer quantity;
     private Double unitPrice;
     private Double  subtotal;
+    @Column(nullable = false)
+    private Double grossSubtotal;
+
+    @Column(nullable = false)
+    private Double discountAmount = 0.0;
 
     public Long getId() {
         return id;
@@ -63,5 +69,20 @@ public class OrderItem {
 
     public void setSubtotal(Double subtotal) {
         this.subtotal = subtotal;
+    }
+    public Double getGrossSubtotal() {
+        return grossSubtotal;
+    }
+
+    public void setGrossSubtotal(Double grossSubtotal) {
+        this.grossSubtotal = grossSubtotal;
+    }
+
+    public Double getDiscountAmount() {
+        return discountAmount;
+    }
+
+    public void setDiscountAmount(Double discountAmount) {
+        this.discountAmount = discountAmount;
     }
 }

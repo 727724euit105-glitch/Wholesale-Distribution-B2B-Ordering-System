@@ -1,8 +1,6 @@
 package com.karthick.Wholesale_distribution_B2B_orderiing_System.dto;
 
-import jakarta.validation.constraints.Email;
-import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.Pattern;
+import jakarta.validation.constraints.*;
 
 public class DealerRequestDTO {
     @NotBlank
@@ -18,6 +16,9 @@ public class DealerRequestDTO {
     private String gstNumber;
     @NotBlank
     private String address;
+    @NotNull(message = "Credit limit is required")
+    @PositiveOrZero(message = "Credit limit cannot be negative")
+    private Double creditLimit;
 
     public String getDealerName() {
         return dealerName;
@@ -55,4 +56,6 @@ public class DealerRequestDTO {
     public void setAddress(String address) {
         this.address = address;
     }
+    public Double getCreditLimit(){return creditLimit;}
+    public void setCreditLimit(Double creditLimit){this.creditLimit=creditLimit;}
 }

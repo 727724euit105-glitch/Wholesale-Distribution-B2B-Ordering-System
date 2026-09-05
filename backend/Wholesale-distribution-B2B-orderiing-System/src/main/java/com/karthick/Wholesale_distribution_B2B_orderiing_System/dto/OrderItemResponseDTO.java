@@ -6,7 +6,8 @@ public class OrderItemResponseDTO {
     private Integer quantity;
     private Double unitPrice;
     private Double subtotal;
-
+    private Double grossSubtotal;
+    private Double discountAmount;
     public Long getId() {
         return id;
     }
@@ -46,4 +47,20 @@ public class OrderItemResponseDTO {
     public void setSubtotal(Double subtotal) {
         this.subtotal = subtotal;
     }
+    public Double getGrossSubtotal() {
+        return grossSubtotal;
+    }
+
+    public void setGrossSubtotal(Double grossSubtotal) {
+        this.grossSubtotal = grossSubtotal;
+    }
+
+    public Double getDiscountAmount() {
+        return discountAmount;
+    }
+
+    public void setDiscountAmount(Double discountAmount) {
+        this.discountAmount = discountAmount;
+    }
+
 }

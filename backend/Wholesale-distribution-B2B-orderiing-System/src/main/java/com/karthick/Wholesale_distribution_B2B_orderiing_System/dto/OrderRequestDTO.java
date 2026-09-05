@@ -1,11 +1,19 @@
 package com.karthick.Wholesale_distribution_B2B_orderiing_System.dto;
 
+import com.karthick.Wholesale_distribution_B2B_orderiing_System.entity.OrderStatus;
+import jakarta.validation.constraints.NotNull;
+
 import java.time.LocalDate;
 
-//the request was used to store the request from client by using react ,here we are not use the dealer object because it does not knows
 public class OrderRequestDTO {
+
+    @NotNull(message = "Dealer ID is required")
     private Long dealerId;
-    private String status;
+
+    @NotNull(message = "Order status is required")
+    private OrderStatus status;
+
+    @NotNull(message = "Order date is required")
     private LocalDate orderDate;
 
     public Long getDealerId() {
@@ -16,11 +24,11 @@ public class OrderRequestDTO {
         this.dealerId = dealerId;
     }
 
-    public String getStatus() {
+    public OrderStatus getStatus() {
         return status;
     }
 
-    public void setStatus(String status) {
+    public void setStatus(OrderStatus status) {
         this.status = status;
     }
 

@@ -14,6 +14,11 @@ public class Dealer {
     private String email;
     private String gstNumber;
     private String address;
+    @Column(nullable = false)
+    private Double creditLimit = 0.0;
+
+    @Column(nullable = false)
+    private Double outstandingAmount = 0.0;
 
     public Long getId() {
         return id;
@@ -57,4 +62,8 @@ public class Dealer {
     public void setAddress(String address) {
         this.address = address;
     }
+    public Double getCreditLimit(){return creditLimit;}
+    public  void setCreditLimit(Double creditLimit){this.creditLimit=creditLimit;}
+    public Double getOutstandingAmount(){return outstandingAmount;}
+    public  void setOutstandingAmount(Double outstandingAmount){this.outstandingAmount=outstandingAmount;}
 }

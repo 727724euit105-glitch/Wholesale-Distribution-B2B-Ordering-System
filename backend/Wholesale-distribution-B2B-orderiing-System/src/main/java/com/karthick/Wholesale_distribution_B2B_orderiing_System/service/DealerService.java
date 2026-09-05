@@ -53,7 +53,7 @@ public class DealerService {
             return convertToDTO(dealer);
         }
         else{
-            throw new RuntimeException("Dealer not Found");
+            throw new ResourceNotFoundException("Dealer Not Found");
         }
     }
     public void updateDealer(Long id,DealerRequestDTO dto){
@@ -68,7 +68,7 @@ public class DealerService {
             dealer.setAddress(dto.getAddress());
             dealerRepository.save(dealer);
         }else{
-            throw new ResourceNotFoundException("Product Not Found");
+            throw new ResourceNotFoundException("Dealer Not Found");
         }
     }
     public void deleteDealer(Long id){
@@ -80,14 +80,20 @@ public class DealerService {
         }
     }
 
-    private Dealer convertToEntity(DealerRequestDTO dto){
-        Dealer dealer=new Dealer();
+    private Dealer convertToEntity(DealerRequestDTO dto) {
+
+        Dealer dealer = new Dealer();
+
         dealer.setDealerName(dto.getDealerName());
         dealer.setShopName(dto.getShopName());
         dealer.setMobile(dto.getMobile());
         dealer.setEmail(dto.getEmail());
         dealer.setGstNumber(dto.getGstNumber());
         dealer.setAddress(dto.getAddress());
+
+        dealer.setCreditLimit(dto.getCreditLimit());
+        dealer.setOutstandingAmount(0.0);
+
         return dealer;
     }
     private DealerResponseDTO convertToDTO(Dealer dealer){

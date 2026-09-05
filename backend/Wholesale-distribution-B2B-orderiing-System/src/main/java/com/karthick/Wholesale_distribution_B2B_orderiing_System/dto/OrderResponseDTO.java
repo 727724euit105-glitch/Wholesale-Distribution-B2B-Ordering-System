@@ -1,12 +1,14 @@
 package com.karthick.Wholesale_distribution_B2B_orderiing_System.dto;
 
+import com.karthick.Wholesale_distribution_B2B_orderiing_System.entity.OrderStatus;
+
 import java.time.LocalDate;
 
 public class OrderResponseDTO {
     private Long id;
     private String dealerName;
     private LocalDate orderDate;
-    private String status;
+    private OrderStatus status;
     private Double totalAmount;
     public Long getId() {
         return id;
@@ -26,10 +28,10 @@ public class OrderResponseDTO {
     public void setOrderDate(LocalDate orderDate) {
         this.orderDate = orderDate;
     }
-    public String getStatus() {
+    public OrderStatus getStatus() {
         return status;
     }
-    public void setStatus(String status) {
+    public void setStatus(OrderStatus status) {
         this.status = status;
     }
     public Double getTotalAmount() {

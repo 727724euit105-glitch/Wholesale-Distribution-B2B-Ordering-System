@@ -6,7 +6,9 @@ import com.karthick.Wholesale_distribution_B2B_orderiing_System.dto.OrderRequest
 import com.karthick.Wholesale_distribution_B2B_orderiing_System.dto.OrderResponseDTO;
 import com.karthick.Wholesale_distribution_B2B_orderiing_System.repository.OrderItemRepository;
 import com.karthick.Wholesale_distribution_B2B_orderiing_System.service.OrderItemService;
+import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -17,7 +19,7 @@ public class OrderItemController {
     @Autowired
     private OrderItemService orderItemService;
     @PostMapping
-    public OrderItemResponseDTO addOrderItem(@RequestBody OrderItemRequestDTO dto){
+    public OrderItemResponseDTO addOrderItem(@Valid @RequestBody OrderItemRequestDTO dto){
         return orderItemService.addOrderItem(dto);
     }
     @GetMapping
@@ -29,15 +31,26 @@ public class OrderItemController {
         return orderItemService.getOrderItemById(id);
     }
     @GetMapping("/order/{orderId}")
-    public List<OrderItemResponseDTO> getItemsByOrder(@PathVariable Long orderdId){
-        return orderItemService.getItemsByOrder(orderdId);
+    public List<OrderItemResponseDTO> getItemsByOrder(@PathVariable Long orderId){
+        return orderItemService.getItemsByOrder(orderId);
     }
     @PutMapping("/{id}")
-    public OrderItemResponseDTO updateOrderItem(@PathVariable Long id,@RequestBody OrderItemRequestDTO dto){
-        return orderItemService.updateOrderItem(id, dto);
+    public ResponseEntity<OrderItemResponseDTO> updateOrderItem(
+            @PathVariable Long id,
+            @Valid @RequestBody OrderItemRequestDTO dto) {
+
+        return ResponseEntity.ok(
+                orderItemService.updateOrderItem(id, dto)
+        );
     }
     @DeleteMapping("/{id}")
-    public void deleteOrderItem(@PathVariable Long id){
+    public ResponseEntity<String> deleteOrderItem(
+            @PathVariable Long id) {
+
         orderItemService.deleteOrderItem(id);
+
+        return ResponseEntity.ok(
+                "Order Item Deleted Successfully"
+        );
     }
 }
