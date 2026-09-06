@@ -184,12 +184,6 @@ public class OrderItemService {
 
         return response;
     }
-
-
-    // =========================================================
-    // GET ALL ORDER ITEMS
-    // =========================================================
-
     public List<OrderItemResponseDTO> getAllOrderItems() {
 
         List<OrderItem> orderItems =
@@ -226,26 +220,24 @@ public class OrderItemService {
     // =========================================================
     // UPDATE ORDER ITEM
     // =========================================================
-
     @Transactional
     public OrderItemResponseDTO updateOrderItem(
             Long id,
             OrderItemRequestDTO dto) {
 
-        // 1. Find existing OrderItem
         OrderItem orderItem =
                 orderItemRepository.findById(id)
                         .orElseThrow(() ->
                                 new ResourceNotFoundException(
                                         "Order Item Not Found"));
 
-        // 2. Validate quantity
-        if (dto.getQuantity() == null || dto.getQuantity() <= 0) {
+        if (dto.getQuantity() == null
+                || dto.getQuantity() <= 0) {
+
             throw new IllegalArgumentException(
                     "Quantity must be greater than 0");
         }
 
-        // 3. Get existing order
         Order order = orderItem.getOrder();
 
         if (order == null) {
@@ -253,14 +245,12 @@ public class OrderItemService {
                     "Order Not Found");
         }
 
-        // We keep the OrderItem in its existing order.
-        // The orderId from DTO must match the existing order.
         if (!order.getId().equals(dto.getOrderId())) {
+
             throw new IllegalArgumentException(
                     "Order Item cannot be moved to another order");
         }
 
-        // 4. Get dealer
         Dealer dealer = order.getDealer();
 
         if (dealer == null) {
@@ -268,22 +258,23 @@ public class OrderItemService {
                     "Dealer Not Found");
         }
 
-        // 5. Get old product
-        Product oldProduct = orderItem.getProduct();
+        Product oldProduct =
+                orderItem.getProduct();
 
         if (oldProduct == null) {
             throw new ProductNotFoundException(
                     "Old Product Not Found");
         }
 
-        // 6. Get new product
         Product newProduct =
-                productRepository.findById(dto.getProductId())
+                productRepository.findById(
+                                dto.getProductId())
                         .orElseThrow(() ->
                                 new ProductNotFoundException(
                                         "Product Not Found"));
 
-        // 7. Store old values
+
+        // Existing values
         int oldQuantity =
                 orderItem.getQuantity();
 
@@ -294,33 +285,53 @@ public class OrderItemService {
             oldSubtotal = 0.0;
         }
 
-        // 8. Calculate new values
+        Double oldDiscount =
+                orderItem.getDiscountAmount();
+
+        if (oldDiscount == null) {
+            oldDiscount = 0.0;
+        }
+
+
+        // New gross amount
         Double newUnitPrice =
                 newProduct.getPrice();
 
-        Double newSubtotal =
-                newUnitPrice * dto.getQuantity();
+        Double newGrossSubtotal =
+                newUnitPrice
+                        * dto.getQuantity();
 
-        // 9. Calculate credit difference
+
+        // Calculate new discount
+        Double newDiscountAmount =
+                schemeService.calculateDiscount(
+                        newProduct,
+                        dto.getQuantity(),
+                        newGrossSubtotal);
+
+
+        // New final amount
+        Double newSubtotal =
+                newGrossSubtotal
+                        - newDiscountAmount;
+
+
+        // Difference in dealer credit
         Double creditDifference =
                 newSubtotal - oldSubtotal;
 
 
-        // =====================================================
-        // CREDIT VALIDATION
-        // =====================================================
-
+        // Validate additional credit only
         if (creditDifference > 0) {
 
             creditService.validateCredit(
                     dealer,
-                    creditDifference
-            );
+                    creditDifference);
         }
 
 
         // =====================================================
-        // SAME PRODUCT
+        // STOCK HANDLING
         // =====================================================
 
         if (oldProduct.getId()
@@ -334,54 +345,35 @@ public class OrderItemService {
                                     new ResourceNotFoundException(
                                             "Inventory Not Found"));
 
-            // Restore old quantity
-            int restoredStock =
-                    inventory.getCurrentStock()
-                            + oldQuantity;
-
+            // Return old quantity
             inventory.setCurrentStock(
-                    restoredStock
-            );
+                    inventory.getCurrentStock()
+                            + oldQuantity);
 
-            // Check stock for new quantity
+            // Check new quantity
             if (inventory.getCurrentStock()
                     < dto.getQuantity()) {
 
                 throw new InsufficientStockException(
                         "Insufficient stock. Available stock: "
-                                + inventory.getCurrentStock()
-                );
+                                + inventory.getCurrentStock());
             }
 
             // Deduct new quantity
-            int remainingStock =
-                    inventory.getCurrentStock()
-                            - dto.getQuantity();
-
             inventory.setCurrentStock(
-                    remainingStock
-            );
+                    inventory.getCurrentStock()
+                            - dto.getQuantity());
 
             updateStockStatus(inventory);
 
             inventory.setLastUpdated(
-                    LocalDateTime.now()
-            );
+                    LocalDateTime.now());
 
             inventoryRepository.save(inventory);
-        }
 
+        } else {
 
-        // =====================================================
-        // DIFFERENT PRODUCT
-        // =====================================================
-
-        else {
-
-            // -----------------------------------------------
             // Restore old product stock
-            // -----------------------------------------------
-
             Inventory oldInventory =
                     inventoryRepository
                             .findByProductId(
@@ -392,22 +384,17 @@ public class OrderItemService {
 
             oldInventory.setCurrentStock(
                     oldInventory.getCurrentStock()
-                            + oldQuantity
-            );
+                            + oldQuantity);
 
             updateStockStatus(oldInventory);
 
             oldInventory.setLastUpdated(
-                    LocalDateTime.now()
-            );
+                    LocalDateTime.now());
 
             inventoryRepository.save(oldInventory);
 
 
-            // -----------------------------------------------
-            // Find new product inventory
-            // -----------------------------------------------
-
+            // Deduct new product stock
             Inventory newInventory =
                     inventoryRepository
                             .findByProductId(
@@ -416,160 +403,100 @@ public class OrderItemService {
                                     new ResourceNotFoundException(
                                             "New Product Inventory Not Found"));
 
-
-            // -----------------------------------------------
-            // Check new product stock
-            // -----------------------------------------------
-
             if (newInventory.getCurrentStock()
                     < dto.getQuantity()) {
 
                 throw new InsufficientStockException(
                         "Insufficient stock for new product. Available stock: "
-                                + newInventory.getCurrentStock()
-                );
+                                + newInventory.getCurrentStock());
             }
-
-
-            // -----------------------------------------------
-            // Deduct new product stock
-            // -----------------------------------------------
-
-            int remainingStock =
-                    newInventory.getCurrentStock()
-                            - dto.getQuantity();
-
             newInventory.setCurrentStock(
-                    remainingStock
-            );
-
+                    newInventory.getCurrentStock()
+                            - dto.getQuantity());
             updateStockStatus(newInventory);
 
             newInventory.setLastUpdated(
-                    LocalDateTime.now()
-            );
+                    LocalDateTime.now());
 
             inventoryRepository.save(newInventory);
         }
+        schemeService.restoreBudget(oldProduct, oldDiscount);
 
-
-        // =====================================================
-        // UPDATE CREDIT
-        // =====================================================
-
+        schemeService.consumeBudget(newProduct, newDiscountAmount);
         if (creditDifference > 0) {
-
             creditService.increaseOutstanding(
                     dealer,
-                    creditDifference
-            );
-
+                    creditDifference);
         } else if (creditDifference < 0) {
-
             creditService.decreaseOutstanding(
                     dealer,
-                    Math.abs(creditDifference)
-            );
+                    Math.abs(creditDifference));
         }
-
         dealerRepository.save(dealer);
-
-
-        // =====================================================
-        // UPDATE ORDER ITEM
-        // =====================================================
-
         orderItem.setProduct(newProduct);
-        orderItem.setQuantity(dto.getQuantity());
-        orderItem.setUnitPrice(newUnitPrice);
-        orderItem.setSubtotal(newSubtotal);
-
+        orderItem.setQuantity(
+                dto.getQuantity());
+        orderItem.setUnitPrice(
+                newUnitPrice);
+        orderItem.setGrossSubtotal(
+                newGrossSubtotal);
+        orderItem.setDiscountAmount(
+                newDiscountAmount);
+        orderItem.setSubtotal(
+                newSubtotal);
         OrderItem updatedOrderItem =
-                orderItemRepository.save(orderItem);
-
-
-        // =====================================================
-        // RECALCULATE ORDER TOTAL
-        // =====================================================
-
+                orderItemRepository.save(
+                        orderItem);
         recalculateOrderTotal(order);
-
-        return convertToDTO(updatedOrderItem);
+        return convertToDTO(
+                updatedOrderItem);
     }
-
-
-    // =========================================================
-    // DELETE ORDER ITEM
-    // =========================================================
-
     @Transactional
     public void deleteOrderItem(Long id) {
-
-        // 1. Find OrderItem
         OrderItem orderItem =
                 orderItemRepository.findById(id)
                         .orElseThrow(() ->
                                 new ResourceNotFoundException(
                                         "Order Item Not Found"));
-
-        // 2. Get order
-        Order order =
-                orderItem.getOrder();
-
+        Order order = orderItem.getOrder();
         if (order == null) {
             throw new ResourceNotFoundException(
                     "Order Not Found");
         }
-
-        // 3. Get dealer
-        Dealer dealer =
-                order.getDealer();
-
+        Dealer dealer = order.getDealer();
         if (dealer == null) {
             throw new ResourceNotFoundException(
                     "Dealer Not Found");
         }
-
-        // 4. Get product inventory
+        Product product = orderItem.getProduct();
+        if (product == null) {
+            throw new ProductNotFoundException(
+                    "Product Not Found");
+        }
         Inventory inventory =
                 inventoryRepository
-                        .findByProductId(
-                                orderItem.getProduct().getId())
+                        .findByProductId(product.getId())
                         .orElseThrow(() ->
                                 new ResourceNotFoundException(
                                         "Inventory Not Found"));
-
-        // 5. Restore stock
         inventory.setCurrentStock(
                 inventory.getCurrentStock()
-                        + orderItem.getQuantity()
-        );
-
+                        + orderItem.getQuantity());
         updateStockStatus(inventory);
-
         inventory.setLastUpdated(
-                LocalDateTime.now()
-        );
-
+                LocalDateTime.now());
         inventoryRepository.save(inventory);
-
-
-        // =====================================================
-        // REDUCE DEALER OUTSTANDING
-        // =====================================================
-
         Double subtotal =
                 orderItem.getSubtotal();
-
         if (subtotal == null) {
             subtotal = 0.0;
         }
-
         creditService.decreaseOutstanding(
                 dealer,
-                subtotal
-        );
-
+                subtotal);
+        schemeService.restoreBudget(
+                product,
+                orderItem.getDiscountAmount());
         dealerRepository.save(dealer);
         orderItemRepository.delete(orderItem);
         recalculateOrderTotal(order);

@@ -10,6 +10,7 @@ import com.karthick.Wholesale_distribution_B2B_orderiing_System.exception.Scheme
 import com.karthick.Wholesale_distribution_B2B_orderiing_System.exception.SchemeExpiredException;
 import com.karthick.Wholesale_distribution_B2B_orderiing_System.repository.ProductRepository;
 import com.karthick.Wholesale_distribution_B2B_orderiing_System.repository.SchemeRepository;
+import jakarta.transaction.Transactional;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import java.util.Optional;
@@ -64,44 +65,36 @@ public class SchemeService {
             Product product,
             Integer quantity,
             Double grossSubtotal) {
-
         Optional<Scheme> optionalScheme =
-                schemeRepository
-                        .findByProductIdAndActiveTrue(product.getId());
-
+                schemeRepository.findByProductIdAndActiveTrue(product.getId());
         if (optionalScheme.isEmpty()) {
             return 0.0;
         }
-
         Scheme scheme = optionalScheme.get();
-
-        LocalDate today = LocalDate.now();
-
-        if (today.isBefore(scheme.getStartDate())
-                || today.isAfter(scheme.getEndDate())) {
+        if (!isSchemeValid(scheme)) {
 
             throw new SchemeExpiredException(
-                    "Scheme has expired or is not currently active");
+                    "Scheme is expired, not started, or inactive"
+            );
         }
-
         if (quantity < scheme.getMinimumQuantity()) {
             return 0.0;
         }
-
         Double discountAmount =
-                grossSubtotal
-                        * scheme.getDiscountPercentage()
-                        / 100.0;
-
+                grossSubtotal * scheme.getDiscountPercentage() / 100.0;
         Double remainingBudget =
                 scheme.getBudget() - scheme.getUsedBudget();
-
+        if (remainingBudget <= 0) {
+            throw new SchemeBudgetExhaustedException(
+                    "Scheme budget exhausted"
+            );
+        }
         if (discountAmount > remainingBudget) {
             throw new SchemeBudgetExhaustedException(
                     "Scheme budget exhausted. Remaining budget: "
-                            + remainingBudget);
+                            + remainingBudget
+            );
         }
-
         return discountAmount;
     }
     public List<SchemeResponseDTO> getAllSchemes() {
@@ -140,17 +133,54 @@ public class SchemeService {
                 .map(this::convertToDTO)
                 .toList();
     }
-    public void consumeBudget(
-            Product product,
-            Double discountAmount) {
+    @Transactional
+    public void consumeBudget(Product product, Double discountAmount) {
 
-        if (discountAmount <= 0) {
+        if (discountAmount == null || discountAmount <= 0) {
+            return;
+        }
+
+        Scheme scheme = schemeRepository
+                .findByProductIdAndActiveTrue(product.getId())
+                .orElseThrow(() ->
+                        new SchemeBudgetExhaustedException(
+                                "No active scheme available"
+                        ));
+
+        Double currentUsedBudget =
+                scheme.getUsedBudget() == null
+                        ? 0.0
+                        : scheme.getUsedBudget();
+
+        Double budget =
+                scheme.getBudget() == null
+                        ? 0.0
+                        : scheme.getBudget();
+
+        Double newUsedBudget =
+                currentUsedBudget + discountAmount;
+
+        if (newUsedBudget > budget) {
+
+            throw new SchemeBudgetExhaustedException(
+                    "Scheme budget exceeded. Remaining budget: "
+                            + Math.max(budget - currentUsedBudget, 0.0)
+            );
+        }
+
+        scheme.setUsedBudget(newUsedBudget);
+
+        schemeRepository.save(scheme);
+    }
+    @Transactional
+    public void restoreBudget(Product product, Double discountAmount) {
+
+        if (discountAmount == null || discountAmount <= 0) {
             return;
         }
 
         Optional<Scheme> optionalScheme =
-                schemeRepository
-                        .findByProductIdAndActiveTrue(product.getId());
+                schemeRepository.findByProductIdAndActiveTrue(product.getId());
 
         if (optionalScheme.isEmpty()) {
             return;
@@ -158,11 +188,40 @@ public class SchemeService {
 
         Scheme scheme = optionalScheme.get();
 
-        scheme.setUsedBudget(
-                scheme.getUsedBudget() + discountAmount
-        );
+        Double currentUsedBudget =
+                scheme.getUsedBudget() == null
+                        ? 0.0
+                        : scheme.getUsedBudget();
+
+        Double newUsedBudget =
+                currentUsedBudget - discountAmount;
+
+        scheme.setUsedBudget(Math.max(newUsedBudget, 0.0));
 
         schemeRepository.save(scheme);
+    }
+    public SchemeResponseDTO updateSchemeStatus(Long id, Boolean active) {
+
+        Scheme scheme = schemeRepository.findById(id)
+                .orElseThrow(() ->
+                        new ResourceNotFoundException("Scheme Not Found"));
+
+        scheme.setActive(active);
+
+        Scheme updatedScheme = schemeRepository.save(scheme);
+
+        return convertToDTO(updatedScheme);
+    }
+    private boolean isSchemeValid(Scheme scheme) {
+
+        if (!Boolean.TRUE.equals(scheme.getActive())) {
+            return false;
+        }
+
+        LocalDate today = LocalDate.now();
+
+        return !today.isBefore(scheme.getStartDate())
+                && !today.isAfter(scheme.getEndDate());
     }
     private SchemeResponseDTO convertToDTO(
             Scheme scheme) {

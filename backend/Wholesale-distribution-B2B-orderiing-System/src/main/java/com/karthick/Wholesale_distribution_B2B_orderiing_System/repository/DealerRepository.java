@@ -9,4 +9,6 @@ import java.util.List;
 @Repository
 public interface DealerRepository extends JpaRepository<Dealer,Long> {
     List<Dealer> findByDealerNameContainingIgnoreCase(String keyword);
+    List<Dealer> findBySalespersonId(Long salespersonId);
+    long countBySalespersonId(Long salespersonId);
 }

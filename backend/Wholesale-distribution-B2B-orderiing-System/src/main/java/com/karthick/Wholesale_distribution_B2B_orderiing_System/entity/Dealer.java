@@ -19,6 +19,9 @@ public class Dealer {
 
     @Column(nullable = false)
     private Double outstandingAmount = 0.0;
+    @ManyToOne
+    @JoinColumn(name = "salesperson_id")
+    private Salesperson salesperson;
 
     public Long getId() {
         return id;
@@ -66,4 +69,11 @@ public class Dealer {
     public  void setCreditLimit(Double creditLimit){this.creditLimit=creditLimit;}
     public Double getOutstandingAmount(){return outstandingAmount;}
     public  void setOutstandingAmount(Double outstandingAmount){this.outstandingAmount=outstandingAmount;}
+    public Salesperson getSalesperson() {
+        return salesperson;
+    }
+
+    public void setSalesperson(Salesperson salesperson) {
+        this.salesperson = salesperson;
+    }
 }

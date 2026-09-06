@@ -2,6 +2,7 @@ package com.karthick.Wholesale_distribution_B2B_orderiing_System.controller;
 
 import com.karthick.Wholesale_distribution_B2B_orderiing_System.dto.SchemeRequestDTO;
 import com.karthick.Wholesale_distribution_B2B_orderiing_System.dto.SchemeResponseDTO;
+import com.karthick.Wholesale_distribution_B2B_orderiing_System.dto.SchemeStatusRequestDTO;
 import com.karthick.Wholesale_distribution_B2B_orderiing_System.service.SchemeService;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -66,6 +67,15 @@ public class SchemeController {
 
         return ResponseEntity.ok(
                 "Scheme Deleted Successfully"
+        );
+    }
+    @PutMapping("/{id}/status")
+    public ResponseEntity<SchemeResponseDTO> updateSchemeStatus(
+            @PathVariable Long id,
+            @Valid @RequestBody SchemeStatusRequestDTO dto) {
+
+        return ResponseEntity.ok(
+                schemeService.updateSchemeStatus(id, dto.getActive())
         );
     }
 }

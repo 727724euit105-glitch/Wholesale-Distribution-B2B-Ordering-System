@@ -103,4 +103,46 @@ public class GlobalExceptionHandler {
                 HttpStatus.INTERNAL_SERVER_ERROR
         );
     }
+    @ExceptionHandler(IRNGenerationFailedException.class)
+    public ResponseEntity<String> handleIRNGenerationFailed(
+            IRNGenerationFailedException ex) {
+
+        return ResponseEntity
+                .status(HttpStatus.BAD_REQUEST)
+                .body(ex.getMessage());
+    }
+    @ExceptionHandler(IRNCancellationException.class)
+    public ResponseEntity<String> handleIRNCancellation(
+            IRNCancellationException ex) {
+
+        return ResponseEntity
+                .status(HttpStatus.BAD_REQUEST)
+                .body(ex.getMessage());
+    }
+    @ExceptionHandler(ReturnWindowExpiredException.class)
+    public ResponseEntity<String> handleReturnWindowExpired(
+            ReturnWindowExpiredException ex) {
+
+        return ResponseEntity
+                .badRequest()
+                .body(ex.getMessage());
+    }
+
+
+    @ExceptionHandler(ReturnQuantityExceededException.class)
+    public ResponseEntity<String> handleReturnQuantityExceeded(
+            ReturnQuantityExceededException ex) {
+
+        return ResponseEntity
+                .badRequest()
+                .body(ex.getMessage());
+    }
+    @ExceptionHandler(InvalidReturnStatusException.class)
+    public ResponseEntity<String> handleInvalidReturnStatus(
+            InvalidReturnStatusException ex) {
+
+        return ResponseEntity
+                .badRequest()
+                .body(ex.getMessage());
+    }
 }

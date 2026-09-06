@@ -19,6 +19,7 @@ public class DealerRequestDTO {
     @NotNull(message = "Credit limit is required")
     @PositiveOrZero(message = "Credit limit cannot be negative")
     private Double creditLimit;
+    private Long salespersonId;
 
     public String getDealerName() {
         return dealerName;
@@ -58,4 +59,11 @@ public class DealerRequestDTO {
     }
     public Double getCreditLimit(){return creditLimit;}
     public void setCreditLimit(Double creditLimit){this.creditLimit=creditLimit;}
+    public Long getSalespersonId() {
+        return salespersonId;
+    }
+
+    public void setSalespersonId(Long salespersonId) {
+        this.salespersonId = salespersonId;
+    }
 }

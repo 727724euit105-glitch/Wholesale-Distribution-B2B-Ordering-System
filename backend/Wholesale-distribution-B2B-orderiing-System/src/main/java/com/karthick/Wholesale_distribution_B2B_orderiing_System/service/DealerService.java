@@ -3,8 +3,10 @@ package com.karthick.Wholesale_distribution_B2B_orderiing_System.service;
 import com.karthick.Wholesale_distribution_B2B_orderiing_System.dto.DealerRequestDTO;
 import com.karthick.Wholesale_distribution_B2B_orderiing_System.dto.DealerResponseDTO;
 import com.karthick.Wholesale_distribution_B2B_orderiing_System.entity.Dealer;
+import com.karthick.Wholesale_distribution_B2B_orderiing_System.entity.Salesperson;
 import com.karthick.Wholesale_distribution_B2B_orderiing_System.exception.ResourceNotFoundException;
 import com.karthick.Wholesale_distribution_B2B_orderiing_System.repository.DealerRepository;
+import com.karthick.Wholesale_distribution_B2B_orderiing_System.repository.SalespersonRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -21,6 +23,8 @@ public class DealerService {
 
     @Autowired
     private DealerRepository dealerRepository;
+    @Autowired
+    private SalespersonRepository salespersonRepository;
 
     public void addDealer(DealerRequestDTO dto){
         Dealer dealer=convertToEntity(dto);
@@ -71,6 +75,48 @@ public class DealerService {
             throw new ResourceNotFoundException("Dealer Not Found");
         }
     }
+    public List<DealerResponseDTO> getDealersBySalesperson(Long salespersonId) {
+
+        if (!salespersonRepository.existsById(salespersonId)) {
+            throw new ResourceNotFoundException(
+                    "Salesperson not found with id: " + salespersonId
+            );
+        }
+
+        return dealerRepository.findBySalespersonId(salespersonId)
+                .stream()
+                .map(this::convertToDTO)
+                .toList();
+    }
+    public DealerResponseDTO assignSalesperson(
+            Long dealerId,
+            Long salespersonId) {
+
+        Dealer dealer = dealerRepository.findById(dealerId)
+                .orElseThrow(() ->
+                        new ResourceNotFoundException(
+                                "Dealer not found with id: " + dealerId
+                        ));
+
+        Salesperson salesperson = salespersonRepository
+                .findById(salespersonId)
+                .orElseThrow(() ->
+                        new ResourceNotFoundException(
+                                "Salesperson not found with id: " + salespersonId
+                        ));
+
+        if (!salesperson.getActive()) {
+            throw new IllegalArgumentException(
+                    "Cannot assign inactive salesperson"
+            );
+        }
+
+        dealer.setSalesperson(salesperson);
+
+        Dealer savedDealer = dealerRepository.save(dealer);
+
+        return convertToDTO(savedDealer);
+    }
     public void deleteDealer(Long id){
         Optional<Dealer> dealer=dealerRepository.findById(id);
         if(dealer.isPresent()){
@@ -93,7 +139,24 @@ public class DealerService {
 
         dealer.setCreditLimit(dto.getCreditLimit());
         dealer.setOutstandingAmount(0.0);
+        if (dto.getSalespersonId() != null) {
 
+            Salesperson salesperson = salespersonRepository
+                    .findById(dto.getSalespersonId())
+                    .orElseThrow(() ->
+                            new ResourceNotFoundException(
+                                    "Salesperson not found with id: "
+                                            + dto.getSalespersonId()
+                            ));
+
+            if (!salesperson.getActive()) {
+                throw new IllegalArgumentException(
+                        "Cannot assign inactive salesperson"
+                );
+            }
+
+            dealer.setSalesperson(salesperson);
+        }
         return dealer;
     }
     private DealerResponseDTO convertToDTO(Dealer dealer){
@@ -105,6 +168,16 @@ public class DealerService {
         dto.setEmail(dealer.getEmail());
         dto.setGstNumber(dealer.getGstNumber());
         dto.setAddress(dealer.getAddress());
+        if (dealer.getSalesperson() != null) {
+
+            dto.setSalespersonId(
+                    dealer.getSalesperson().getId()
+            );
+
+            dto.setSalespersonName(
+                    dealer.getSalesperson().getName()
+            );
+        }
         return dto;
     }
 }
