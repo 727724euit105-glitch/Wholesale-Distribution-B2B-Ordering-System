@@ -1,0 +1,216 @@
+.dealer-contact-section {
+    width: 100%;
+    margin-top: 50px;
+    padding: 55px 40px;
+
+    display: grid;
+    grid-template-columns: 1fr 1.2fr;
+    gap: 70px;
+
+    background: #ffffff;
+
+    border-radius: 14px;
+    border: 1px solid #e5e7eb;
+}
+
+
+/* LEFT */
+
+.dealer-contact-left {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+}
+
+.dealer-contact-left h3 {
+    margin: 0 0 55px;
+
+    color: #146b73;
+
+    font-size: 20px;
+    font-weight: 700;
+}
+
+.dealer-contact-left h2 {
+    margin: 0;
+
+    color: #146b73;
+
+    font-size: 42px;
+    line-height: 1.15;
+    font-weight: 800;
+}
+
+.dealer-contact-left p {
+    max-width: 450px;
+
+    margin-top: 28px;
+
+    color: #64748b;
+
+    font-size: 15px;
+    line-height: 1.7;
+}
+
+
+/* RIGHT */
+
+.dealer-contact-right {
+    width: 100%;
+}
+
+.dealer-contact-form {
+    width: 100%;
+
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+}
+
+.dealer-contact-field {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.dealer-contact-field label {
+    color: #111827;
+
+    font-size: 16px;
+    font-weight: 700;
+}
+
+.dealer-contact-field label span {
+    color: #ef4444;
+}
+
+.dealer-contact-field input,
+.dealer-contact-field textarea {
+    width: 100%;
+
+    border: 1px solid #d1d5db;
+    border-radius: 4px;
+
+    background: #ffffff;
+    color: #111827;
+
+    font-size: 15px;
+
+    outline: none;
+}
+
+.dealer-contact-field input {
+    height: 52px;
+    padding: 0 14px;
+}
+
+.dealer-contact-field textarea {
+    padding: 14px;
+
+    resize: vertical;
+    min-height: 150px;
+}
+
+.dealer-contact-field input:focus,
+.dealer-contact-field textarea:focus {
+    border-color: #146b73;
+
+    box-shadow:
+            0 0 0 3px rgba(20, 107, 115, 0.10);
+}
+
+.dealer-contact-field input::placeholder,
+.dealer-contact-field textarea::placeholder {
+    color: #9ca3af;
+}
+
+
+/* MESSAGES */
+
+.dealer-contact-error {
+    padding: 12px 14px;
+
+    border-radius: 6px;
+
+    background: #fef2f2;
+    color: #b91c1c;
+
+    font-size: 14px;
+}
+
+.dealer-contact-success {
+    padding: 12px 14px;
+
+    border-radius: 6px;
+
+    background: #ecfdf5;
+    color: #047857;
+
+    font-size: 14px;
+}
+
+
+/* BUTTON */
+
+.dealer-contact-button {
+    width: 175px;
+    height: 58px;
+
+    border: none;
+
+    background: #f5a623;
+    color: #ffffff;
+
+    font-size: 15px;
+    font-weight: 800;
+
+    letter-spacing: 1.5px;
+
+    cursor: pointer;
+
+    transition: 0.2s ease;
+}
+
+.dealer-contact-button:hover:not(:disabled) {
+    background: #e69516;
+}
+
+.dealer-contact-button:disabled {
+    opacity: 0.65;
+    cursor: not-allowed;
+}
+
+
+/* RESPONSIVE */
+
+@media (max-width: 900px) {
+
+    .dealer-contact-section {
+        grid-template-columns: 1fr;
+        gap: 40px;
+    }
+
+    .dealer-contact-left h3 {
+        margin-bottom: 30px;
+    }
+
+    .dealer-contact-left h2 {
+        font-size: 36px;
+    }
+}
+
+
+@media (max-width: 600px) {
+
+    .dealer-contact-section {
+        padding: 35px 20px;
+    }
+
+    .dealer-contact-left h2 {
+        font-size: 30px;
+    }
+
+    .dealer-contact-button {
+        width: 100%;
+    }
+}

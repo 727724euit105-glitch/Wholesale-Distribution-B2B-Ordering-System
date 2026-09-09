@@ -3,22 +3,31 @@ package com.karthick.Wholesale_distribution_B2B_orderiing_System.dto;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 
+import java.math.BigDecimal;
+
 public class ProductRequestDTO {
-    @NotBlank
+    @NotBlank(message = "Product name is required")
     private String productName;
-    @NotBlank
+
+    @NotBlank(message = "Category is required")
     private String category;
-    @NotBlank
+
+    @NotBlank(message = "Brand is required")
     private String brand;
-    @NotBlank
+
+    @NotBlank(message = "Pack size is required")
     private String packSize;
-    @NotBlank
+
+    @NotBlank(message = "HSN code is required")
     private String hsnCode;
-    @NotNull
-    private Double gstRate;
-    @NotNull
-    private Double price;
-    @NotBlank
+
+    @NotNull(message = "GST rate is required")
+    private BigDecimal gstRate;
+
+    @NotNull(message = "Price is required")
+    private BigDecimal price;
+
+    @NotBlank(message = "Description is required")
     private String description;
 
     public String getProductName() {
@@ -61,19 +70,19 @@ public class ProductRequestDTO {
         this.hsnCode = hsnCode;
     }
 
-    public Double getGstRate() {
+    public BigDecimal getGstRate() {
         return gstRate;
     }
 
-    public void setGstRate(Double gstRate) {
+    public void setGstRate(BigDecimal gstRate) {
         this.gstRate = gstRate;
     }
 
-    public Double getPrice() {
+    public BigDecimal getPrice() {
         return price;
     }
 
-    public void setPrice(Double price) {
+    public void setPrice(BigDecimal price) {
         this.price = price;
     }
 

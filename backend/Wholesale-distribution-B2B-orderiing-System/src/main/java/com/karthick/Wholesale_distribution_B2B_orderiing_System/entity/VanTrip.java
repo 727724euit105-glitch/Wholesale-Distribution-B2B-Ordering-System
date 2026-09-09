@@ -33,7 +33,8 @@ public class VanTrip {
             joinColumns = @JoinColumn(name = "van_trip_id"),
             inverseJoinColumns = @JoinColumn(name = "beat_id")
     )
-    private List<Beat> beats;
+    private List<Beat> beats = new ArrayList<>();
+
     @ManyToMany
     @JoinTable(
             name = "van_trip_dealers",
@@ -42,7 +43,8 @@ public class VanTrip {
     )
     private List<Dealer> dealers = new ArrayList<>();
 
-    // getters and setters
+    public VanTrip() {
+    }
 
     public Long getId() {
         return id;
@@ -83,6 +85,7 @@ public class VanTrip {
     public void setStatus(VanTripStatus status) {
         this.status = status;
     }
+
     public List<Beat> getBeats() {
         return beats;
     }
@@ -90,6 +93,7 @@ public class VanTrip {
     public void setBeats(List<Beat> beats) {
         this.beats = beats;
     }
+
     public List<Dealer> getDealers() {
         return dealers;
     }

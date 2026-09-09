@@ -1,5 +1,6 @@
 package com.karthick.Wholesale_distribution_B2B_orderiing_System.dto;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 
 public class SchemeResponseDTO {
@@ -9,13 +10,14 @@ public class SchemeResponseDTO {
     private Long productId;
     private String productName;
     private Integer minimumQuantity;
-    private Double discountPercentage;
-    private Double budget;
-    private Double usedBudget;
+
+    private BigDecimal discountPercentage;
+    private BigDecimal budget;
+    private BigDecimal usedBudget;
+
     private LocalDate startDate;
     private LocalDate endDate;
     private Boolean active;
-
 
     public Long getId() {
         return id;
@@ -57,27 +59,27 @@ public class SchemeResponseDTO {
         this.minimumQuantity = minimumQuantity;
     }
 
-    public Double getDiscountPercentage() {
+    public BigDecimal getDiscountPercentage() {
         return discountPercentage;
     }
 
-    public void setDiscountPercentage(Double discountPercentage) {
+    public void setDiscountPercentage(BigDecimal discountPercentage) {
         this.discountPercentage = discountPercentage;
     }
 
-    public Double getBudget() {
+    public BigDecimal getBudget() {
         return budget;
     }
 
-    public void setBudget(Double budget) {
+    public void setBudget(BigDecimal budget) {
         this.budget = budget;
     }
 
-    public Double getUsedBudget() {
+    public BigDecimal getUsedBudget() {
         return usedBudget;
     }
 
-    public void setUsedBudget(Double usedBudget) {
+    public void setUsedBudget(BigDecimal usedBudget) {
         this.usedBudget = usedBudget;
     }
 

@@ -2,6 +2,7 @@ package com.karthick.Wholesale_distribution_B2B_orderiing_System.dto;
 
 import jakarta.validation.constraints.*;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 
 public class SchemeRequestDTO {
@@ -19,11 +20,11 @@ public class SchemeRequestDTO {
     @NotNull(message = "Discount percentage is required")
     @DecimalMin(value = "0.0", message = "Discount cannot be negative")
     @DecimalMax(value = "100.0", message = "Discount cannot exceed 100")
-    private Double discountPercentage;
+    private BigDecimal discountPercentage;
 
     @NotNull(message = "Budget is required")
     @PositiveOrZero(message = "Budget cannot be negative")
-    private Double budget;
+    private BigDecimal budget;
 
     @NotNull(message = "Start date is required")
     private LocalDate startDate;
@@ -32,7 +33,6 @@ public class SchemeRequestDTO {
     private LocalDate endDate;
 
     private Boolean active = true;
-
 
     public String getSchemeName() {
         return schemeName;
@@ -58,19 +58,19 @@ public class SchemeRequestDTO {
         this.minimumQuantity = minimumQuantity;
     }
 
-    public Double getDiscountPercentage() {
+    public BigDecimal getDiscountPercentage() {
         return discountPercentage;
     }
 
-    public void setDiscountPercentage(Double discountPercentage) {
+    public void setDiscountPercentage(BigDecimal discountPercentage) {
         this.discountPercentage = discountPercentage;
     }
 
-    public Double getBudget() {
+    public BigDecimal getBudget() {
         return budget;
     }
 
-    public void setBudget(Double budget) {
+    public void setBudget(BigDecimal budget) {
         this.budget = budget;
     }
 

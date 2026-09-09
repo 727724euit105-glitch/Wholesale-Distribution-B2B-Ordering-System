@@ -4,18 +4,29 @@ import com.karthick.Wholesale_distribution_B2B_orderiing_System.entity.Dealer;
 import com.karthick.Wholesale_distribution_B2B_orderiing_System.exception.CreditLimitExceededException;
 import org.springframework.stereotype.Service;
 
+import java.math.BigDecimal;
+
 @Service
 public class CreditService {
 
     public void validateCredit(
             Dealer dealer,
-            Double newOrderAmount) {
+            BigDecimal newOrderAmount) {
 
-        double availableCredit =
-                dealer.getCreditLimit()
-                        - dealer.getOutstandingAmount();
+        BigDecimal creditLimit =
+                dealer.getCreditLimit() != null
+                        ? dealer.getCreditLimit()
+                        : BigDecimal.ZERO;
 
-        if (newOrderAmount > availableCredit) {
+        BigDecimal outstandingAmount =
+                dealer.getOutstandingAmount() != null
+                        ? dealer.getOutstandingAmount()
+                        : BigDecimal.ZERO;
+
+        BigDecimal availableCredit =
+                creditLimit.subtract(outstandingAmount);
+
+        if (newOrderAmount.compareTo(availableCredit) > 0) {
 
             throw new CreditLimitExceededException(
                     "Credit limit exceeded. Available credit: "
@@ -26,22 +37,34 @@ public class CreditService {
 
     public void increaseOutstanding(
             Dealer dealer,
-            Double amount) {
+            BigDecimal amount) {
+
+        BigDecimal currentOutstanding =
+                dealer.getOutstandingAmount() != null
+                        ? dealer.getOutstandingAmount()
+                        : BigDecimal.ZERO;
 
         dealer.setOutstandingAmount(
-                dealer.getOutstandingAmount() + amount
+                currentOutstanding.add(amount)
         );
     }
 
     public void decreaseOutstanding(
             Dealer dealer,
-            Double amount) {
+            BigDecimal amount) {
 
-        double newOutstanding =
-                dealer.getOutstandingAmount() - amount;
+        BigDecimal currentOutstanding =
+                dealer.getOutstandingAmount() != null
+                        ? dealer.getOutstandingAmount()
+                        : BigDecimal.ZERO;
 
-        dealer.setOutstandingAmount(
-                Math.max(newOutstanding, 0.0)
-        );
+        BigDecimal newOutstanding =
+                currentOutstanding.subtract(amount);
+
+        if (newOutstanding.compareTo(BigDecimal.ZERO) < 0) {
+            newOutstanding = BigDecimal.ZERO;
+        }
+
+        dealer.setOutstandingAmount(newOutstanding);
     }
 }

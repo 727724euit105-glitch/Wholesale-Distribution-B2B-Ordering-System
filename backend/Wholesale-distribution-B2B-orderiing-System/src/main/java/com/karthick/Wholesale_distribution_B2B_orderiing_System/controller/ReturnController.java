@@ -9,6 +9,7 @@ import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -21,8 +22,13 @@ public class ReturnController {
     private ReturnService returnService;
 
 
-    // Create return request
+    // =========================================================
+    // CREATE RETURN
+    // DEALER ONLY
+    // =========================================================
+
     @PostMapping
+    @PreAuthorize("hasRole('DEALER')")
     public ResponseEntity<ReturnResponseDTO> createReturn(
             @Valid @RequestBody ReturnRequestDTO dto) {
 
@@ -33,8 +39,13 @@ public class ReturnController {
     }
 
 
-    // Get all returns
+    // =========================================================
+    // GET ALL RETURNS
+    // ADMIN + SALESPERSON + DEALER
+    // =========================================================
+
     @GetMapping
+    @PreAuthorize("hasAnyRole('ADMIN', 'SALESPERSON', 'DEALER')")
     public ResponseEntity<List<ReturnResponseDTO>> getAllReturns() {
 
         return ResponseEntity.ok(
@@ -43,8 +54,13 @@ public class ReturnController {
     }
 
 
-    // Get return by ID
+    // =========================================================
+    // GET RETURN BY ID
+    // ADMIN + SALESPERSON + DEALER
+    // =========================================================
+
     @GetMapping("/{id}")
+    @PreAuthorize("hasAnyRole('ADMIN', 'SALESPERSON', 'DEALER')")
     public ResponseEntity<ReturnResponseDTO> getReturnById(
             @PathVariable Long id) {
 
@@ -54,8 +70,13 @@ public class ReturnController {
     }
 
 
-    // Get returns by order
+    // =========================================================
+    // GET RETURNS BY ORDER
+    // ADMIN + SALESPERSON + DEALER
+    // =========================================================
+
     @GetMapping("/order/{orderId}")
+    @PreAuthorize("hasAnyRole('ADMIN', 'SALESPERSON', 'DEALER')")
     public ResponseEntity<List<ReturnResponseDTO>> getReturnsByOrder(
             @PathVariable Long orderId) {
 
@@ -65,8 +86,13 @@ public class ReturnController {
     }
 
 
-    // Approve return
+    // =========================================================
+    // APPROVE RETURN
+    // ADMIN + SALESPERSON ONLY
+    // =========================================================
+
     @PutMapping("/{id}/approve")
+    @PreAuthorize("hasAnyRole('ADMIN', 'SALESPERSON')")
     public ResponseEntity<ReturnResponseDTO> approveReturn(
             @PathVariable Long id) {
 
@@ -76,8 +102,13 @@ public class ReturnController {
     }
 
 
-    // Reject return
+    // =========================================================
+    // REJECT RETURN
+    // ADMIN + SALESPERSON ONLY
+    // =========================================================
+
     @PutMapping("/{id}/reject")
+    @PreAuthorize("hasAnyRole('ADMIN', 'SALESPERSON')")
     public ResponseEntity<ReturnResponseDTO> rejectReturn(
             @PathVariable Long id) {
 
@@ -87,13 +118,34 @@ public class ReturnController {
     }
 
 
-    // Complete return
+    // =========================================================
+    // COMPLETE RETURN
+    // ADMIN + SALESPERSON ONLY
+    // =========================================================
+
     @PutMapping("/{id}/complete")
+    @PreAuthorize("hasAnyRole('ADMIN', 'SALESPERSON')")
     public ResponseEntity<ReturnResponseDTO> completeReturn(
             @PathVariable Long id) {
 
         return ResponseEntity.ok(
                 returnService.completeReturn(id)
+        );
+    }
+
+
+    // =========================================================
+    // DELETE RETURN
+    // ADMIN ONLY
+    // =========================================================
+
+    @DeleteMapping("/{id}")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<String> deleteReturn(
+            @PathVariable Long id) {
+
+        return ResponseEntity.ok(
+                returnService.deleteReturn(id)
         );
     }
 }

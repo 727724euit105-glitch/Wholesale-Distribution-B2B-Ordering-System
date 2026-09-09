@@ -1,13 +1,19 @@
 package com.karthick.Wholesale_distribution_B2B_orderiing_System.dto;
 
+import java.math.BigDecimal;
+
 public class OrderItemResponseDTO {
+
     private Long id;
     private String productName;
     private Integer quantity;
-    private Double unitPrice;
-    private Double subtotal;
-    private Double grossSubtotal;
-    private Double discountAmount;
+
+    private BigDecimal unitPrice;
+    private BigDecimal subtotal;
+    private BigDecimal grossSubtotal;
+    private BigDecimal discountAmount;
+
+
     public Long getId() {
         return id;
     }
@@ -15,6 +21,7 @@ public class OrderItemResponseDTO {
     public void setId(Long id) {
         this.id = id;
     }
+
 
     public String getProductName() {
         return productName;
@@ -24,6 +31,7 @@ public class OrderItemResponseDTO {
         this.productName = productName;
     }
 
+
     public Integer getQuantity() {
         return quantity;
     }
@@ -32,35 +40,39 @@ public class OrderItemResponseDTO {
         this.quantity = quantity;
     }
 
-    public Double getUnitPrice() {
+
+    public BigDecimal getUnitPrice() {
         return unitPrice;
     }
 
-    public void setUnitPrice(Double unitPrice) {
+    public void setUnitPrice(BigDecimal unitPrice) {
         this.unitPrice = unitPrice;
     }
 
-    public Double getSubtotal() {
+
+    public BigDecimal getSubtotal() {
         return subtotal;
     }
 
-    public void setSubtotal(Double subtotal) {
+    public void setSubtotal(BigDecimal subtotal) {
         this.subtotal = subtotal;
     }
-    public Double getGrossSubtotal() {
+
+
+    public BigDecimal getGrossSubtotal() {
         return grossSubtotal;
     }
 
-    public void setGrossSubtotal(Double grossSubtotal) {
+    public void setGrossSubtotal(BigDecimal grossSubtotal) {
         this.grossSubtotal = grossSubtotal;
     }
 
-    public Double getDiscountAmount() {
+
+    public BigDecimal getDiscountAmount() {
         return discountAmount;
     }
 
-    public void setDiscountAmount(Double discountAmount) {
+    public void setDiscountAmount(BigDecimal discountAmount) {
         this.discountAmount = discountAmount;
     }
-
 }

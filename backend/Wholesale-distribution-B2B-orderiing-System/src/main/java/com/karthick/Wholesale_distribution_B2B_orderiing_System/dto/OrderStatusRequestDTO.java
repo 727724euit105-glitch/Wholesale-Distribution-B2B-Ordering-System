@@ -5,7 +5,7 @@ import jakarta.validation.constraints.NotNull;
 
 public class OrderStatusRequestDTO {
 
-    @NotNull
+    @NotNull(message = "Order status is required")
     private OrderStatus status;
 
     public OrderStatus getStatus() {

@@ -2,6 +2,7 @@ package com.karthick.Wholesale_distribution_B2B_orderiing_System.entity;
 
 import jakarta.persistence.*;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 
@@ -27,23 +28,23 @@ public class Invoice {
     @Column(nullable = false)
     private LocalDate invoiceDate;
 
-    @Column(nullable = false)
-    private Double taxableAmount = 0.0;
+    @Column(nullable = false, precision = 12, scale = 2)
+    private BigDecimal taxableAmount = BigDecimal.ZERO;
 
-    @Column(nullable = false)
-    private Double cgstAmount = 0.0;
+    @Column(nullable = false, precision = 12, scale = 2)
+    private BigDecimal cgstAmount = BigDecimal.ZERO;
 
-    @Column(nullable = false)
-    private Double sgstAmount = 0.0;
+    @Column(nullable = false, precision = 12, scale = 2)
+    private BigDecimal sgstAmount = BigDecimal.ZERO;
 
-    @Column(nullable = false)
-    private Double igstAmount = 0.0;
+    @Column(nullable = false, precision = 12, scale = 2)
+    private BigDecimal igstAmount = BigDecimal.ZERO;
 
-    @Column(nullable = false)
-    private Double totalTax = 0.0;
+    @Column(nullable = false, precision = 12, scale = 2)
+    private BigDecimal totalTax = BigDecimal.ZERO;
 
-    @Column(nullable = false)
-    private Double totalAmount = 0.0;
+    @Column(nullable = false, precision = 12, scale = 2)
+    private BigDecimal totalAmount = BigDecimal.ZERO;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
@@ -93,53 +94,54 @@ public class Invoice {
         this.invoiceDate = invoiceDate;
     }
 
-    public Double getTaxableAmount() {
+    public BigDecimal getTaxableAmount() {
         return taxableAmount;
     }
 
-    public void setTaxableAmount(Double taxableAmount) {
+    public void setTaxableAmount(BigDecimal taxableAmount) {
         this.taxableAmount = taxableAmount;
     }
 
-    public Double getCgstAmount() {
+    public BigDecimal getCgstAmount() {
         return cgstAmount;
     }
 
-    public void setCgstAmount(Double cgstAmount) {
+    public void setCgstAmount(BigDecimal cgstAmount) {
         this.cgstAmount = cgstAmount;
     }
 
-    public Double getSgstAmount() {
+    public BigDecimal getSgstAmount() {
         return sgstAmount;
     }
 
-    public void setSgstAmount(Double sgstAmount) {
+    public void setSgstAmount(BigDecimal sgstAmount) {
         this.sgstAmount = sgstAmount;
     }
 
-    public Double getIgstAmount() {
+    public BigDecimal getIgstAmount() {
         return igstAmount;
     }
 
-    public void setIgstAmount(Double igstAmount) {
+    public void setIgstAmount(BigDecimal igstAmount) {
         this.igstAmount = igstAmount;
     }
 
-    public Double getTotalTax() {
+    public BigDecimal getTotalTax() {
         return totalTax;
     }
 
-    public void setTotalTax(Double totalTax) {
+    public void setTotalTax(BigDecimal totalTax) {
         this.totalTax = totalTax;
     }
 
-    public Double getTotalAmount() {
+    public BigDecimal getTotalAmount() {
         return totalAmount;
     }
 
-    public void setTotalAmount(Double totalAmount) {
+    public void setTotalAmount(BigDecimal totalAmount) {
         this.totalAmount = totalAmount;
     }
+
     public InvoiceStatus getStatus() {
         return status;
     }

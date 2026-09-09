@@ -2,6 +2,7 @@ package com.karthick.Wholesale_distribution_B2B_orderiing_System.entity;
 
 import jakarta.persistence.*;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 
 @Entity
@@ -22,14 +23,14 @@ public class Scheme {
     @Column(nullable = false)
     private Integer minimumQuantity;
 
-    @Column(nullable = false)
-    private Double discountPercentage;
+    @Column(nullable = false, precision = 10, scale = 2)
+    private BigDecimal discountPercentage;
 
-    @Column(nullable = false)
-    private Double budget;
+    @Column(nullable = false, precision = 12, scale = 2)
+    private BigDecimal budget;
 
-    @Column(nullable = false)
-    private Double usedBudget = 0.0;
+    @Column(nullable = false, precision = 12, scale = 2)
+    private BigDecimal usedBudget = BigDecimal.ZERO;
 
     @Column(nullable = false)
     private LocalDate startDate;
@@ -73,27 +74,27 @@ public class Scheme {
         this.minimumQuantity = minimumQuantity;
     }
 
-    public Double getDiscountPercentage() {
+    public BigDecimal getDiscountPercentage() {
         return discountPercentage;
     }
 
-    public void setDiscountPercentage(Double discountPercentage) {
+    public void setDiscountPercentage(BigDecimal discountPercentage) {
         this.discountPercentage = discountPercentage;
     }
 
-    public Double getBudget() {
+    public BigDecimal getBudget() {
         return budget;
     }
 
-    public void setBudget(Double budget) {
+    public void setBudget(BigDecimal budget) {
         this.budget = budget;
     }
 
-    public Double getUsedBudget() {
+    public BigDecimal getUsedBudget() {
         return usedBudget;
     }
 
-    public void setUsedBudget(Double usedBudget) {
+    public void setUsedBudget(BigDecimal usedBudget) {
         this.usedBudget = usedBudget;
     }
 

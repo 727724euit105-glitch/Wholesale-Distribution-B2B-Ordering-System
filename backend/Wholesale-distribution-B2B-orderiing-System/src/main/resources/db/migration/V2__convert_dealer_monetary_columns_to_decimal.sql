@@ -1,0 +1,3 @@
+ALTER TABLE dealers
+    MODIFY COLUMN credit_limit DECIMAL(12,2) NOT NULL,
+    MODIFY COLUMN outstanding_amount DECIMAL(12,2) NOT NULL;

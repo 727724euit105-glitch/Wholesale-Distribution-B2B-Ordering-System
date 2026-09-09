@@ -1,0 +1,2 @@
+ALTER TABLE products
+    MODIFY COLUMN gst_rate DECIMAL(10,2) NULL;

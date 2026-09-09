@@ -5,6 +5,7 @@ public class LoginResponseDTO {
     private String token;
     private String username;
     private String role;
+    private Long dealerId;
 
     public LoginResponseDTO() {
     }
@@ -12,11 +13,13 @@ public class LoginResponseDTO {
     public LoginResponseDTO(
             String token,
             String username,
-            String role) {
+            String role,
+            Long dealerId) {
 
         this.token = token;
         this.username = username;
         this.role = role;
+        this.dealerId = dealerId;
     }
 
     public String getToken() {
@@ -41,5 +44,13 @@ public class LoginResponseDTO {
 
     public void setRole(String role) {
         this.role = role;
+    }
+
+    public Long getDealerId() {
+        return dealerId;
+    }
+
+    public void setDealerId(Long dealerId) {
+        this.dealerId = dealerId;
     }
 }

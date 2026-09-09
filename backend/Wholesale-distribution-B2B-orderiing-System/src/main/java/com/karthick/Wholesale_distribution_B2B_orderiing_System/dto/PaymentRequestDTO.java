@@ -3,6 +3,8 @@ package com.karthick.Wholesale_distribution_B2B_orderiing_System.dto;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
 
+import java.math.BigDecimal;
+
 public class PaymentRequestDTO {
 
     @NotNull(message = "Dealer ID is required")
@@ -10,7 +12,7 @@ public class PaymentRequestDTO {
 
     @NotNull(message = "Payment amount is required")
     @Positive(message = "Payment amount must be greater than 0")
-    private Double amount;
+    private BigDecimal amount;
 
     public Long getDealerId() {
         return dealerId;
@@ -20,11 +22,11 @@ public class PaymentRequestDTO {
         this.dealerId = dealerId;
     }
 
-    public Double getAmount() {
+    public BigDecimal getAmount() {
         return amount;
     }
 
-    public void setAmount(Double amount) {
+    public void setAmount(BigDecimal amount) {
         this.amount = amount;
     }
 }

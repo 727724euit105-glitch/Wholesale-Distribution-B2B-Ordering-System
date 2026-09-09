@@ -9,6 +9,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.web.bind.annotation.*;
 
+import java.math.BigDecimal;
 import java.util.List;
 
 @RestController
@@ -55,7 +56,7 @@ public class ProductController {
         return productService.searchProduct(productName);
     }
     @GetMapping("/price/{minPrice}/{maxPrice}")
-    public List<ProductResponseDTO> getProductsByPriceRange(@PathVariable Double minPrice,@PathVariable Double maxPrice){
+    public List<ProductResponseDTO> getProductsByPriceRange(@PathVariable BigDecimal minPrice, @PathVariable BigDecimal maxPrice){
         return productService.getProductByPriceRange(minPrice,maxPrice);
     }
     @GetMapping("/filter") //category+brand
@@ -67,7 +68,7 @@ public class ProductController {
         return productService.searchProducts(keyword);
     }
     @GetMapping("/filter-price") //category+price
-    public List<ProductResponseDTO> getProductsByCategoryAndPrice(@RequestParam String category,@RequestParam Double minPrice,@RequestParam Double maxPrice){
+    public List<ProductResponseDTO> getProductsByCategoryAndPrice(@RequestParam String category,@RequestParam BigDecimal minPrice,@RequestParam BigDecimal maxPrice){
         return productService.getProductsByCategoryAndPrice(category,minPrice,maxPrice);
     }
     @GetMapping("/category/{category}/price-asc")

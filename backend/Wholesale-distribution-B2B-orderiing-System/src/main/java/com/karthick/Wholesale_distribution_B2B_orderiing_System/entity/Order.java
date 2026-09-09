@@ -2,21 +2,27 @@ package com.karthick.Wholesale_distribution_B2B_orderiing_System.entity;
 
 import jakarta.persistence.*;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 
 @Entity(name = "orders")
 public class Order {
+
     @Id
-    @GeneratedValue(strategy=GenerationType.IDENTITY)
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+
     private LocalDate orderDate;
+
     @Enumerated(EnumType.STRING)
     private OrderStatus status;
-    private Double totalAmount;
+
+    @Column(precision = 12, scale = 2)
+    private BigDecimal totalAmount = BigDecimal.ZERO;
 
     @ManyToOne
     @JoinColumn(name = "dealer_id")
-    private Dealer dealer; //in later we want to sort by using dealerName we can use a dealer object (ex:sortBy=dealer.dealerName) in postman
+    private Dealer dealer;
 
     public Long getId() {
         return id;
@@ -42,11 +48,11 @@ public class Order {
         this.status = status;
     }
 
-    public Double getTotalAmount() {
+    public BigDecimal getTotalAmount() {
         return totalAmount;
     }
 
-    public void setTotalAmount(Double totalAmount) {
+    public void setTotalAmount(BigDecimal totalAmount) {
         this.totalAmount = totalAmount;
     }
 

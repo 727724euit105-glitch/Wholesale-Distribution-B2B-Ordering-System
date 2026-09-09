@@ -2,6 +2,7 @@ package com.karthick.Wholesale_distribution_B2B_orderiing_System.controller;
 
 import com.karthick.Wholesale_distribution_B2B_orderiing_System.dto.LoginRequestDTO;
 import com.karthick.Wholesale_distribution_B2B_orderiing_System.dto.LoginResponseDTO;
+import com.karthick.Wholesale_distribution_B2B_orderiing_System.entity.Dealer;
 import com.karthick.Wholesale_distribution_B2B_orderiing_System.entity.User;
 import com.karthick.Wholesale_distribution_B2B_orderiing_System.service.UserService;
 
@@ -33,11 +34,23 @@ public class AuthController {
                 request.getUsername()
         );
 
+        Long dealerId = null;
+
+        if (user.getRole().name().equals("DEALER")) {
+
+            Dealer dealer = user.getDealer();
+
+            if (dealer != null) {
+                dealerId = dealer.getId();
+            }
+        }
+
         return ResponseEntity.ok(
                 new LoginResponseDTO(
                         token,
                         user.getUsername(),
-                        user.getRole().name()
+                        user.getRole().name(),
+                        dealerId
                 )
         );
     }

@@ -33,6 +33,12 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         String authorizationHeader =
                 request.getHeader("Authorization");
 
+        /*
+         * No JWT supplied.
+         *
+         * Let Spring Security handle the request.
+         * Public endpoints such as /auth/login remain accessible.
+         */
         if (authorizationHeader == null ||
                 !authorizationHeader.startsWith("Bearer ")) {
 
@@ -45,36 +51,88 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
         try {
 
-            if (jwtService.isTokenValid(token)) {
+            /*
+             * Validate JWT.
+             *
+             * This also checks the expiration date because
+             * JwtService uses parseSignedClaims().
+             */
+            if (!jwtService.isTokenValid(token)) {
 
-                String username =
-                        jwtService.extractUsername(token);
+                SecurityContextHolder.clearContext();
 
-                String role =
-                        jwtService.extractRole(token);
+                response.setStatus(
+                        HttpServletResponse.SC_UNAUTHORIZED
+                );
 
-                SimpleGrantedAuthority authority =
-                        new SimpleGrantedAuthority(
-                                "ROLE_" + role
-                        );
+                response.setContentType(
+                        "application/json"
+                );
 
-                UsernamePasswordAuthenticationToken authentication =
-                        new UsernamePasswordAuthenticationToken(
-                                username,
-                                null,
-                                List.of(authority)
-                        );
+                response.getWriter().write(
+                        """
+                        {
+                            "error": "Unauthorized",
+                            "message": "JWT token is expired or invalid"
+                        }
+                        """
+                );
 
-                SecurityContextHolder
-                        .getContext()
-                        .setAuthentication(authentication);
+                return;
             }
+
+            /*
+             * JWT is valid.
+             * Extract username and role.
+             */
+            String username =
+                    jwtService.extractUsername(token);
+
+            String role =
+                    jwtService.extractRole(token);
+
+            SimpleGrantedAuthority authority =
+                    new SimpleGrantedAuthority(
+                            "ROLE_" + role
+                    );
+
+            UsernamePasswordAuthenticationToken authentication =
+                    new UsernamePasswordAuthenticationToken(
+                            username,
+                            null,
+                            List.of(authority)
+                    );
+
+            SecurityContextHolder
+                    .getContext()
+                    .setAuthentication(authentication);
+
+            filterChain.doFilter(request, response);
 
         } catch (Exception e) {
 
+            /*
+             * Any JWT parsing/validation failure should be treated
+             * as an invalid authentication token.
+             */
             SecurityContextHolder.clearContext();
-        }
 
-        filterChain.doFilter(request, response);
+            response.setStatus(
+                    HttpServletResponse.SC_UNAUTHORIZED
+            );
+
+            response.setContentType(
+                    "application/json"
+            );
+
+            response.getWriter().write(
+                    """
+                    {
+                        "error": "Unauthorized",
+                        "message": "JWT token is expired or invalid"
+                    }
+                    """
+            );
+        }
     }
 }

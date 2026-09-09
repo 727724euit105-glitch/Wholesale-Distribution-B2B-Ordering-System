@@ -1,0 +1,5 @@
+ALTER TABLE order_items
+    MODIFY COLUMN subtotal DECIMAL(12,2) NULL,
+    MODIFY COLUMN unit_price DECIMAL(12,2) NULL,
+    MODIFY COLUMN discount_amount DECIMAL(12,2) NOT NULL,
+    MODIFY COLUMN gross_subtotal DECIMAL(12,2) NOT NULL;

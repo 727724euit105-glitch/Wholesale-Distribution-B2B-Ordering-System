@@ -1,4 +1,5 @@
 package com.karthick.Wholesale_distribution_B2B_orderiing_System.service;
+
 import com.karthick.Wholesale_distribution_B2B_orderiing_System.dto.InvoiceResponseDTO;
 import com.karthick.Wholesale_distribution_B2B_orderiing_System.entity.Dealer;
 import com.karthick.Wholesale_distribution_B2B_orderiing_System.entity.Invoice;
@@ -12,6 +13,9 @@ import com.karthick.Wholesale_distribution_B2B_orderiing_System.repository.Order
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
+import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
@@ -56,43 +60,51 @@ public class InvoiceService {
             );
         }
 
-        double taxableAmount = 0.0;
+        // Calculate taxable amount
+        BigDecimal taxableAmount = BigDecimal.ZERO;
 
         for (OrderItem item : orderItems) {
 
-            Double subtotal = item.getSubtotal();
+            BigDecimal subtotal = item.getSubtotal();
 
             if (subtotal != null) {
-                taxableAmount += subtotal;
+                taxableAmount = taxableAmount.add(subtotal);
             }
         }
 
-        // 6. Calculate GST
-        double cgstAmount = 0.0;
-        double sgstAmount = 0.0;
-        double igstAmount = 0.0;
+        // Calculate GST
+        BigDecimal cgstAmount = BigDecimal.ZERO;
+        BigDecimal sgstAmount = BigDecimal.ZERO;
+        BigDecimal igstAmount = BigDecimal.ZERO;
 
         for (OrderItem item : orderItems) {
 
             if (item.getProduct() == null) {
                 continue;
             }
-            Double subtotal = item.getSubtotal();
+
+            BigDecimal subtotal = item.getSubtotal();
+
             if (subtotal == null) {
-                subtotal = 0.0;
+                subtotal = BigDecimal.ZERO;
             }
-            Double gstRate = item.getProduct().getGstRate();
+
+            BigDecimal gstRate =
+                    item.getProduct().getGstRate();
 
             if (gstRate == null) {
                 continue;
             }
 
-            if (gstRate < 0 || gstRate > 100) {
+            if (gstRate.compareTo(BigDecimal.ZERO) < 0
+                    || gstRate.compareTo(BigDecimal.valueOf(100)) > 0) {
+
                 throw new IllegalArgumentException(
                         "Invalid GST rate for product: "
                                 + item.getProduct().getProductName()
                 );
             }
+
             /*
              * For now we treat the invoice as an intra-state invoice.
              *
@@ -101,17 +113,35 @@ public class InvoiceService {
              * CGST = 9%
              * SGST = 9%
              */
-            double totalItemTax =
-                    subtotal * gstRate / 100.0;
 
-            cgstAmount += totalItemTax / 2.0;
-            sgstAmount += totalItemTax / 2.0;
+            BigDecimal totalItemTax =
+                    subtotal
+                            .multiply(gstRate)
+                            .divide(
+                                    BigDecimal.valueOf(100),
+                                    2,
+                                    RoundingMode.HALF_UP
+                            );
+
+            BigDecimal halfTax =
+                    totalItemTax
+                            .divide(
+                                    BigDecimal.valueOf(2),
+                                    2,
+                                    RoundingMode.HALF_UP
+                            );
+
+            cgstAmount = cgstAmount.add(halfTax);
+            sgstAmount = sgstAmount.add(halfTax);
         }
-        double totalTax =
-                cgstAmount + sgstAmount + igstAmount;
 
-        double totalAmount =
-                taxableAmount + totalTax;
+        BigDecimal totalTax =
+                cgstAmount
+                        .add(sgstAmount)
+                        .add(igstAmount);
+
+        BigDecimal totalAmount =
+                taxableAmount.add(totalTax);
 
         Invoice invoice = new Invoice();
 
@@ -119,6 +149,9 @@ public class InvoiceService {
         invoice.setDealer(dealer);
         invoice.setInvoiceDate(LocalDate.now());
 
+        // Temporary value is required because invoiceNumber is NOT NULL.
+        // It will be replaced with the final number after the database
+        // generates the invoice ID.
         invoice.setInvoiceNumber("TEMP");
 
         invoice.setTaxableAmount(taxableAmount);
@@ -127,18 +160,44 @@ public class InvoiceService {
         invoice.setIgstAmount(igstAmount);
         invoice.setTotalTax(totalTax);
         invoice.setTotalAmount(totalAmount);
+
         invoice.setStatus(InvoiceStatus.GENERATED);
         invoice.setCreatedAt(LocalDateTime.now());
 
+        /*
+         * Force the INSERT immediately so that MySQL generates
+         * the invoice ID before we create the invoice number.
+         */
         Invoice savedInvoice =
-                invoiceRepository.save(invoice);
+                invoiceRepository.saveAndFlush(invoice);
 
+        if (savedInvoice.getId() == null) {
+            throw new IllegalStateException(
+                    "Invoice ID was not generated"
+            );
+        }
+
+        /*
+         * Generate the final invoice number using the
+         * database-generated unique ID.
+         *
+         * Example:
+         * ID = 123
+         * Invoice Number = INV-000123
+         */
         savedInvoice.setInvoiceNumber(
-                String.format("INV-%06d", savedInvoice.getId())
+                String.format(
+                        "INV-%06d",
+                        savedInvoice.getId()
+                )
         );
 
+        /*
+         * Flush the final invoice number to the database
+         * inside the same transaction.
+         */
         savedInvoice =
-                invoiceRepository.save(savedInvoice);
+                invoiceRepository.saveAndFlush(savedInvoice);
 
         return convertToDTO(savedInvoice);
     }
@@ -147,31 +206,37 @@ public class InvoiceService {
 
         Invoice invoice = invoiceRepository.findById(id)
                 .orElseThrow(() ->
-                        new ResourceNotFoundException("Invoice Not Found"));
+                        new ResourceNotFoundException(
+                                "Invoice Not Found"));
 
         return convertToDTO(invoice);
     }
 
     public InvoiceResponseDTO getInvoiceByOrderId(Long orderId) {
+
         Invoice invoice = invoiceRepository.findByOrderId(orderId)
                 .orElseThrow(() ->
                         new ResourceNotFoundException(
                                 "Invoice Not Found for this order"));
+
         return convertToDTO(invoice);
     }
 
     public List<InvoiceResponseDTO> getAllInvoices() {
+
         return invoiceRepository.findAll()
                 .stream()
                 .map(this::convertToDTO)
                 .toList();
     }
+
     @Transactional
     public InvoiceResponseDTO cancelInvoice(Long id) {
 
         Invoice invoice = invoiceRepository.findById(id)
                 .orElseThrow(() ->
-                        new ResourceNotFoundException("Invoice Not Found"));
+                        new ResourceNotFoundException(
+                                "Invoice Not Found"));
 
         if (invoice.getStatus() == InvoiceStatus.CANCELLED) {
             throw new IllegalArgumentException(
@@ -186,6 +251,7 @@ public class InvoiceService {
 
         return convertToDTO(updatedInvoice);
     }
+
     private InvoiceResponseDTO convertToDTO(Invoice invoice) {
 
         InvoiceResponseDTO dto = new InvoiceResponseDTO();
@@ -198,7 +264,9 @@ public class InvoiceService {
         }
 
         if (invoice.getDealer() != null) {
-            dto.setDealerName(invoice.getDealer().getDealerName());
+            dto.setDealerName(
+                    invoice.getDealer().getDealerName()
+            );
         }
 
         dto.setInvoiceDate(invoice.getInvoiceDate());

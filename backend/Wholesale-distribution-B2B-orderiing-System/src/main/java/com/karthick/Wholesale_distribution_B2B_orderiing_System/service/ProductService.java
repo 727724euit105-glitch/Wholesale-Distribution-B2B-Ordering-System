@@ -9,6 +9,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.*;
 import org.springframework.stereotype.Service;
 
+import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -44,7 +45,7 @@ public class ProductService {
         }
         return responseList;
     }
-    public List<ProductResponseDTO> getProductByPriceRange(Double minPrice,Double maxPrice){
+    public List<ProductResponseDTO> getProductByPriceRange(BigDecimal minPrice, BigDecimal maxPrice){
         List<Product> products=productRepository.findByPriceBetween(minPrice,maxPrice);
         List<ProductResponseDTO> responseList=new ArrayList<>();
         for(Product product:products){
@@ -87,7 +88,7 @@ public class ProductService {
         return responseList;
     }
     //category+price
-    public List<ProductResponseDTO> getProductsByCategoryAndPrice(String category,Double minPrice,Double maxPrice){
+    public List<ProductResponseDTO> getProductsByCategoryAndPrice(String category,BigDecimal minPrice,BigDecimal maxPrice){
         List<Product> products=productRepository.findByCategoryAndPriceBetween(category,minPrice,maxPrice);
         List<ProductResponseDTO> responseList=new ArrayList<>();
         for(Product product:products){

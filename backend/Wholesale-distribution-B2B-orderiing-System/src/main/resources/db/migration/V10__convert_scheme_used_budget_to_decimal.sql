@@ -1,0 +1,2 @@
+ALTER TABLE schemes
+    MODIFY COLUMN used_budget DECIMAL(12,2) NOT NULL;

@@ -2,6 +2,7 @@ package com.karthick.Wholesale_distribution_B2B_orderiing_System.dto;
 
 import com.karthick.Wholesale_distribution_B2B_orderiing_System.entity.InvoiceStatus;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 
 public class InvoiceResponseDTO {
@@ -12,12 +13,12 @@ public class InvoiceResponseDTO {
     private String dealerName;
     private LocalDate invoiceDate;
 
-    private Double taxableAmount;
-    private Double cgstAmount;
-    private Double sgstAmount;
-    private Double igstAmount;
-    private Double totalTax;
-    private Double totalAmount;
+    private BigDecimal taxableAmount;
+    private BigDecimal cgstAmount;
+    private BigDecimal sgstAmount;
+    private BigDecimal igstAmount;
+    private BigDecimal totalTax;
+    private BigDecimal totalAmount;
 
     private InvoiceStatus status;
 
@@ -61,51 +62,51 @@ public class InvoiceResponseDTO {
         this.invoiceDate = invoiceDate;
     }
 
-    public Double getTaxableAmount() {
+    public BigDecimal getTaxableAmount() {
         return taxableAmount;
     }
 
-    public void setTaxableAmount(Double taxableAmount) {
+    public void setTaxableAmount(BigDecimal taxableAmount) {
         this.taxableAmount = taxableAmount;
     }
 
-    public Double getCgstAmount() {
+    public BigDecimal getCgstAmount() {
         return cgstAmount;
     }
 
-    public void setCgstAmount(Double cgstAmount) {
+    public void setCgstAmount(BigDecimal cgstAmount) {
         this.cgstAmount = cgstAmount;
     }
 
-    public Double getSgstAmount() {
+    public BigDecimal getSgstAmount() {
         return sgstAmount;
     }
 
-    public void setSgstAmount(Double sgstAmount) {
+    public void setSgstAmount(BigDecimal sgstAmount) {
         this.sgstAmount = sgstAmount;
     }
 
-    public Double getIgstAmount() {
+    public BigDecimal getIgstAmount() {
         return igstAmount;
     }
 
-    public void setIgstAmount(Double igstAmount) {
+    public void setIgstAmount(BigDecimal igstAmount) {
         this.igstAmount = igstAmount;
     }
 
-    public Double getTotalTax() {
+    public BigDecimal getTotalTax() {
         return totalTax;
     }
 
-    public void setTotalTax(Double totalTax) {
+    public void setTotalTax(BigDecimal totalTax) {
         this.totalTax = totalTax;
     }
 
-    public Double getTotalAmount() {
+    public BigDecimal getTotalAmount() {
         return totalAmount;
     }
 
-    public void setTotalAmount(Double totalAmount) {
+    public void setTotalAmount(BigDecimal totalAmount) {
         this.totalAmount = totalAmount;
     }
 

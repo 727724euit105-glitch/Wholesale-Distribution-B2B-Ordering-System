@@ -1,13 +1,16 @@
 package com.karthick.Wholesale_distribution_B2B_orderiing_System.dto;
 
+import java.math.BigDecimal;
+
 public class ProductResponseDTO {
     private Long id;
     private String productName;
     private String brand;
     private String category;
-    private Double price;
+    private BigDecimal price;
+    private BigDecimal gstRate;
     private String packSize;
-    private Double gstRate;
+
     private String hsnCode;
     private String description;
 
@@ -42,15 +45,12 @@ public class ProductResponseDTO {
     public void setCategory(String category) {
         this.category = category;
     }
-
-    public Double getPrice() {
+    public BigDecimal getPrice() {
         return price;
     }
-
-    public void setPrice(Double price) {
+    public void setPrice(BigDecimal price) {
         this.price = price;
     }
-
     public String getPackSize() {
         return packSize;
     }
@@ -59,11 +59,11 @@ public class ProductResponseDTO {
         this.packSize = packSize;
     }
 
-    public Double getGstRate() {
+    public BigDecimal getGstRate() {
         return gstRate;
     }
 
-    public void setGstRate(Double gstRate) {
+    public void setGstRate(BigDecimal gstRate) {
         this.gstRate = gstRate;
     }
 

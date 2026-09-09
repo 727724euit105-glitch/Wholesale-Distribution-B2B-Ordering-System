@@ -13,9 +13,12 @@ import com.karthick.Wholesale_distribution_B2B_orderiing_System.repository.Schem
 import jakarta.transaction.Transactional;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
-import java.util.Optional;
+
+import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Optional;
 
 @Service
 public class SchemeService {
@@ -25,6 +28,12 @@ public class SchemeService {
 
     @Autowired
     private ProductRepository productRepository;
+
+
+    // =========================================================
+    // ADD SCHEME
+    // =========================================================
+
     public SchemeResponseDTO addScheme(
             SchemeRequestDTO dto) {
 
@@ -34,69 +43,136 @@ public class SchemeService {
             throw new IllegalArgumentException(
                     "End date cannot be before start date");
         }
+
         Product product =
                 productRepository.findById(
                                 dto.getProductId())
                         .orElseThrow(() ->
                                 new ProductNotFoundException(
                                         "Product Not Found"));
+
         Scheme scheme = new Scheme();
-        scheme.setSchemeName(dto.getSchemeName());
+
+        scheme.setSchemeName(
+                dto.getSchemeName());
+
         scheme.setProduct(product);
+
         scheme.setMinimumQuantity(
                 dto.getMinimumQuantity());
+
         scheme.setDiscountPercentage(
                 dto.getDiscountPercentage());
-        scheme.setBudget(dto.getBudget());
-        scheme.setUsedBudget(0.0);
-        scheme.setStartDate(dto.getStartDate());
-        scheme.setEndDate(dto.getEndDate());
+
+        scheme.setBudget(
+                dto.getBudget());
+
+        scheme.setUsedBudget(
+                BigDecimal.ZERO);
+
+        scheme.setStartDate(
+                dto.getStartDate());
+
+        scheme.setEndDate(
+                dto.getEndDate());
+
         scheme.setActive(
                 dto.getActive() != null
                         ? dto.getActive()
                         : true
         );
+
         Scheme savedScheme =
                 schemeRepository.save(scheme);
 
         return convertToDTO(savedScheme);
     }
-    public Double calculateDiscount(
+
+
+    // =========================================================
+    // CALCULATE DISCOUNT
+    // =========================================================
+
+    @Transactional
+    public BigDecimal calculateDiscount(
             Product product,
             Integer quantity,
-            Double grossSubtotal) {
+            BigDecimal grossSubtotal) {
+
         Optional<Scheme> optionalScheme =
-                schemeRepository.findByProductIdAndActiveTrue(product.getId());
+                schemeRepository
+                        .findByProductIdAndActiveTrue(
+                                product.getId());
+
         if (optionalScheme.isEmpty()) {
-            return 0.0;
+            return BigDecimal.ZERO;
         }
+
         Scheme scheme = optionalScheme.get();
+
         if (!isSchemeValid(scheme)) {
 
             throw new SchemeExpiredException(
                     "Scheme is expired, not started, or inactive"
             );
         }
+
         if (quantity < scheme.getMinimumQuantity()) {
-            return 0.0;
+            return BigDecimal.ZERO;
         }
-        Double discountAmount =
-                grossSubtotal * scheme.getDiscountPercentage() / 100.0;
-        Double remainingBudget =
-                scheme.getBudget() - scheme.getUsedBudget();
-        if (remainingBudget <= 0) {
+
+        BigDecimal discountPercentage =
+                scheme.getDiscountPercentage();
+
+        if (discountPercentage == null) {
+            discountPercentage = BigDecimal.ZERO;
+        }
+
+        BigDecimal discountAmount =
+                grossSubtotal
+                        .multiply(discountPercentage)
+                        .divide(
+                                BigDecimal.valueOf(100),
+                                2,
+                                RoundingMode.HALF_UP
+                        );
+
+        BigDecimal budget =
+                scheme.getBudget() != null
+                        ? scheme.getBudget()
+                        : BigDecimal.ZERO;
+
+        BigDecimal usedBudget =
+                scheme.getUsedBudget() != null
+                        ? scheme.getUsedBudget()
+                        : BigDecimal.ZERO;
+
+        BigDecimal remainingBudget =
+                budget.subtract(usedBudget);
+
+        if (remainingBudget.compareTo(BigDecimal.ZERO) <= 0) {
+
             throw new SchemeBudgetExhaustedException(
                     "Scheme budget exhausted"
             );
         }
-        if (discountAmount > remainingBudget) {
+
+        if (discountAmount.compareTo(remainingBudget) > 0) {
+
             throw new SchemeBudgetExhaustedException(
                     "Scheme budget exhausted. Remaining budget: "
                             + remainingBudget
             );
         }
+
         return discountAmount;
     }
+
+
+    // =========================================================
+    // GET ALL SCHEMES
+    // =========================================================
+
     public List<SchemeResponseDTO> getAllSchemes() {
 
         return schemeRepository.findAll()
@@ -104,6 +180,12 @@ public class SchemeService {
                 .map(this::convertToDTO)
                 .toList();
     }
+
+
+    // =========================================================
+    // GET SCHEME BY ID
+    // =========================================================
+
     public SchemeResponseDTO getSchemeById(Long id) {
 
         Scheme scheme =
@@ -114,6 +196,12 @@ public class SchemeService {
 
         return convertToDTO(scheme);
     }
+
+
+    // =========================================================
+    // DELETE SCHEME
+    // =========================================================
+
     public void deleteScheme(Long id) {
 
         Scheme scheme =
@@ -124,6 +212,12 @@ public class SchemeService {
 
         schemeRepository.delete(scheme);
     }
+
+
+    // =========================================================
+    // GET SCHEMES BY PRODUCT
+    // =========================================================
+
     public List<SchemeResponseDTO> getSchemesByProduct(
             Long productId) {
 
@@ -133,54 +227,82 @@ public class SchemeService {
                 .map(this::convertToDTO)
                 .toList();
     }
-    @Transactional
-    public void consumeBudget(Product product, Double discountAmount) {
 
-        if (discountAmount == null || discountAmount <= 0) {
+
+    // =========================================================
+    // CONSUME BUDGET
+    // =========================================================
+
+    @Transactional
+    public void consumeBudget(
+            Product product,
+            BigDecimal discountAmount) {
+
+        if (discountAmount == null
+                || discountAmount.compareTo(BigDecimal.ZERO) <= 0) {
             return;
         }
 
-        Scheme scheme = schemeRepository
-                .findByProductIdAndActiveTrue(product.getId())
-                .orElseThrow(() ->
-                        new SchemeBudgetExhaustedException(
-                                "No active scheme available"
-                        ));
+        Scheme scheme =
+                schemeRepository
+                        .findByProductIdAndActiveTrue(
+                                product.getId())
+                        .orElseThrow(() ->
+                                new SchemeBudgetExhaustedException(
+                                        "No active scheme available"
+                                ));
 
-        Double currentUsedBudget =
+        BigDecimal currentUsedBudget =
                 scheme.getUsedBudget() == null
-                        ? 0.0
+                        ? BigDecimal.ZERO
                         : scheme.getUsedBudget();
 
-        Double budget =
+        BigDecimal budget =
                 scheme.getBudget() == null
-                        ? 0.0
+                        ? BigDecimal.ZERO
                         : scheme.getBudget();
 
-        Double newUsedBudget =
-                currentUsedBudget + discountAmount;
+        BigDecimal newUsedBudget =
+                currentUsedBudget.add(discountAmount);
 
-        if (newUsedBudget > budget) {
+        if (newUsedBudget.compareTo(budget) > 0) {
+
+            BigDecimal remainingBudget =
+                    budget.subtract(currentUsedBudget);
+
+            if (remainingBudget.compareTo(BigDecimal.ZERO) < 0) {
+                remainingBudget = BigDecimal.ZERO;
+            }
 
             throw new SchemeBudgetExhaustedException(
                     "Scheme budget exceeded. Remaining budget: "
-                            + Math.max(budget - currentUsedBudget, 0.0)
+                            + remainingBudget
             );
         }
 
-        scheme.setUsedBudget(newUsedBudget);
+        scheme.setUsedBudget(
+                newUsedBudget.setScale(
+                        2,
+                        RoundingMode.HALF_UP
+                )
+        );
 
         schemeRepository.save(scheme);
     }
     @Transactional
-    public void restoreBudget(Product product, Double discountAmount) {
+    public void restoreBudget(
+            Product product,
+            BigDecimal discountAmount) {
 
-        if (discountAmount == null || discountAmount <= 0) {
+        if (discountAmount == null
+                || discountAmount.compareTo(BigDecimal.ZERO) <= 0) {
             return;
         }
 
         Optional<Scheme> optionalScheme =
-                schemeRepository.findByProductIdAndActiveTrue(product.getId());
+                schemeRepository
+                        .findByProductIdAndActiveTrue(
+                                product.getId());
 
         if (optionalScheme.isEmpty()) {
             return;
@@ -188,48 +310,87 @@ public class SchemeService {
 
         Scheme scheme = optionalScheme.get();
 
-        Double currentUsedBudget =
+        BigDecimal currentUsedBudget =
                 scheme.getUsedBudget() == null
-                        ? 0.0
+                        ? BigDecimal.ZERO
                         : scheme.getUsedBudget();
 
-        Double newUsedBudget =
-                currentUsedBudget - discountAmount;
+        BigDecimal newUsedBudget =
+                currentUsedBudget.subtract(discountAmount);
 
-        scheme.setUsedBudget(Math.max(newUsedBudget, 0.0));
+        if (newUsedBudget.compareTo(BigDecimal.ZERO) < 0) {
+            newUsedBudget = BigDecimal.ZERO;
+        }
+
+        scheme.setUsedBudget(
+                newUsedBudget.setScale(
+                        2,
+                        RoundingMode.HALF_UP
+                )
+        );
 
         schemeRepository.save(scheme);
     }
-    public SchemeResponseDTO updateSchemeStatus(Long id, Boolean active) {
 
-        Scheme scheme = schemeRepository.findById(id)
-                .orElseThrow(() ->
-                        new ResourceNotFoundException("Scheme Not Found"));
+
+    // =========================================================
+    // UPDATE SCHEME STATUS
+    // =========================================================
+
+    public SchemeResponseDTO updateSchemeStatus(
+            Long id,
+            Boolean active) {
+
+        Scheme scheme =
+                schemeRepository.findById(id)
+                        .orElseThrow(() ->
+                                new ResourceNotFoundException(
+                                        "Scheme Not Found"));
 
         scheme.setActive(active);
 
-        Scheme updatedScheme = schemeRepository.save(scheme);
+        Scheme updatedScheme =
+                schemeRepository.save(scheme);
 
         return convertToDTO(updatedScheme);
     }
-    private boolean isSchemeValid(Scheme scheme) {
 
-        if (!Boolean.TRUE.equals(scheme.getActive())) {
+
+    // =========================================================
+    // VALIDATE SCHEME
+    // =========================================================
+
+    private boolean isSchemeValid(
+            Scheme scheme) {
+
+        if (!Boolean.TRUE.equals(
+                scheme.getActive())) {
             return false;
         }
 
-        LocalDate today = LocalDate.now();
+        LocalDate today =
+                LocalDate.now();
 
-        return !today.isBefore(scheme.getStartDate())
-                && !today.isAfter(scheme.getEndDate());
+        return !today.isBefore(
+                scheme.getStartDate())
+                && !today.isAfter(
+                scheme.getEndDate());
     }
+
+
+    // =========================================================
+    // CONVERT TO DTO
+    // =========================================================
+
     private SchemeResponseDTO convertToDTO(
             Scheme scheme) {
 
         SchemeResponseDTO dto =
                 new SchemeResponseDTO();
 
-        dto.setId(scheme.getId());
+        dto.setId(
+                scheme.getId());
+
         dto.setSchemeName(
                 scheme.getSchemeName());
 

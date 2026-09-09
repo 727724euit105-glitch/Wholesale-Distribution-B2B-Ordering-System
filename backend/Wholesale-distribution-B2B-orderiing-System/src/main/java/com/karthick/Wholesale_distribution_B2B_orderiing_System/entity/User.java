@@ -23,6 +23,9 @@ public class User {
     @Column(nullable = false)
     private Boolean active = true;
 
+    @OneToOne(mappedBy = "user")
+    private Dealer dealer;
+
     public User() {
     }
 
@@ -60,5 +63,13 @@ public class User {
 
     public void setActive(Boolean active) {
         this.active = active;
+    }
+
+    public Dealer getDealer() {
+        return dealer;
+    }
+
+    public void setDealer(Dealer dealer) {
+        this.dealer = dealer;
     }
 }

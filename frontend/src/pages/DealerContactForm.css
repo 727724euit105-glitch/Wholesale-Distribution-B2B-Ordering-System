@@ -1,0 +1,352 @@
+/* ================================
+   Dealer Contact Page
+================================ */
+
+.dealer-contact-page {
+    width: 100%;
+}
+
+/* ================================
+   Page Header
+================================ */
+
+.dealer-contact-page-header {
+    margin-bottom: 24px;
+}
+
+.dealer-contact-eyebrow {
+    margin: 0 0 6px;
+    color: #146b73;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+}
+
+.dealer-contact-page-header h1 {
+    margin: 0 0 8px;
+    color: #111827;
+    font-size: 30px;
+    font-weight: 800;
+}
+
+.dealer-contact-page-header p:last-child {
+    margin: 0;
+    color: #6b7280;
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+/* ================================
+   Main Contact Card
+================================ */
+
+.dealer-contact-card {
+    width: 100%;
+    display: grid;
+    grid-template-columns: 0.9fr 1.1fr;
+
+    background: #ffffff;
+
+    border: 1px solid #e5e7eb;
+    border-radius: 16px;
+
+    overflow: hidden;
+
+    box-shadow: 0 8px 25px rgba(15, 23, 42, 0.06);
+}
+
+/* ================================
+   Left Contact Information
+================================ */
+
+.dealer-contact-info {
+    padding: 55px 45px;
+
+    background: #146b73;
+    color: #ffffff;
+}
+
+.dealer-contact-info-label {
+    margin-bottom: 55px;
+
+    font-size: 17px;
+    font-weight: 700;
+}
+
+.dealer-contact-info h2 {
+    margin: 0;
+
+    color: #ffffff;
+
+    font-size: 38px;
+    line-height: 1.15;
+    font-weight: 800;
+}
+
+.dealer-contact-info > p {
+    max-width: 400px;
+
+    margin: 28px 0 0;
+
+    color: rgba(255, 255, 255, 0.82);
+
+    font-size: 14px;
+    line-height: 1.7;
+}
+
+/* ================================
+   Dealer Information
+================================ */
+
+.dealer-contact-info-items {
+    margin-top: 45px;
+
+    display: flex;
+    flex-direction: column;
+
+    gap: 20px;
+}
+
+.dealer-contact-info-items div {
+    display: flex;
+    flex-direction: column;
+
+    gap: 5px;
+}
+
+.dealer-contact-info-items strong {
+    color: rgba(255, 255, 255, 0.65);
+
+    font-size: 12px;
+    font-weight: 700;
+
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+}
+
+.dealer-contact-info-items span {
+    color: #ffffff;
+
+    font-size: 15px;
+    font-weight: 600;
+}
+
+/* ================================
+   Right Form Area
+================================ */
+
+.dealer-contact-form-container {
+    padding: 45px;
+    background: #ffffff;
+}
+
+.dealer-contact-form {
+    display: flex;
+    flex-direction: column;
+
+    gap: 20px;
+}
+
+/* ================================
+   Form Fields
+================================ */
+
+.dealer-contact-field {
+    display: flex;
+    flex-direction: column;
+
+    gap: 8px;
+}
+
+.dealer-contact-field label {
+    color: #111827;
+
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.dealer-contact-field label span {
+    color: #ef4444;
+}
+
+/* ================================
+   Inputs
+================================ */
+
+.dealer-contact-field input,
+.dealer-contact-field textarea {
+    width: 100%;
+
+    box-sizing: border-box;
+
+    border: 1px solid #d1d5db;
+    border-radius: 8px;
+
+    background: #ffffff;
+    color: #111827;
+
+    font-family: inherit;
+    font-size: 14px;
+
+    outline: none;
+
+    transition:
+            border-color 0.2s ease,
+            box-shadow 0.2s ease,
+            background 0.2s ease;
+}
+
+.dealer-contact-field input {
+    height: 48px;
+
+    padding: 0 14px;
+}
+
+.dealer-contact-field textarea {
+    min-height: 140px;
+
+    padding: 14px;
+
+    resize: vertical;
+}
+
+/* ================================
+   Focus
+================================ */
+
+.dealer-contact-field input:focus,
+.dealer-contact-field textarea:focus {
+    border-color: #146b73;
+
+    box-shadow:
+            0 0 0 3px rgba(20, 107, 115, 0.1);
+}
+
+/* ================================
+   Dealer Readonly Field
+================================ */
+
+.dealer-contact-field input:read-only {
+    background: #f8fafc;
+    color: #475569;
+
+    cursor: default;
+}
+
+/* ================================
+   Messages
+================================ */
+
+.dealer-contact-error {
+    padding: 12px 14px;
+
+    border-radius: 8px;
+
+    background: #fef2f2;
+    color: #b91c1c;
+
+    font-size: 14px;
+}
+
+.dealer-contact-success {
+    padding: 12px 14px;
+
+    border-radius: 8px;
+
+    background: #ecfdf5;
+    color: #047857;
+
+    font-size: 14px;
+}
+
+/* ================================
+   Submit Button
+================================ */
+
+.dealer-contact-button {
+    width: 170px;
+    height: 50px;
+
+    margin-top: 4px;
+
+    border: none;
+    border-radius: 8px;
+
+    background: #f5a623;
+    color: #ffffff;
+
+    font-size: 14px;
+    font-weight: 800;
+
+    letter-spacing: 1px;
+
+    cursor: pointer;
+
+    transition:
+            background 0.2s ease,
+            transform 0.15s ease,
+            box-shadow 0.2s ease;
+}
+
+.dealer-contact-button:hover:not(:disabled) {
+    background: #e69516;
+
+    box-shadow:
+            0 5px 14px rgba(245, 166, 35, 0.25);
+
+    transform: translateY(-1px);
+}
+
+.dealer-contact-button:active:not(:disabled) {
+    transform: translateY(0);
+}
+
+.dealer-contact-button:disabled {
+    opacity: 0.65;
+
+    cursor: not-allowed;
+}
+
+/* ================================
+   Responsive
+================================ */
+
+@media (max-width: 900px) {
+    .dealer-contact-card {
+        grid-template-columns: 1fr;
+    }
+
+    .dealer-contact-info {
+        padding: 40px 30px;
+    }
+
+    .dealer-contact-info-label {
+        margin-bottom: 30px;
+    }
+
+    .dealer-contact-info h2 {
+        font-size: 32px;
+    }
+
+    .dealer-contact-form-container {
+        padding: 30px;
+    }
+}
+
+@media (max-width: 600px) {
+    .dealer-contact-info {
+        padding: 30px 20px;
+    }
+
+    .dealer-contact-info h2 {
+        font-size: 28px;
+    }
+
+    .dealer-contact-form-container {
+        padding: 25px 20px;
+    }
+
+    .dealer-contact-button {
+        width: 100%;
+    }
+}
