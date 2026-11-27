@@ -19,19 +19,9 @@ import java.util.List;
 @RestController
 @RequestMapping("/orders")
 public class OrderController {
-
     @Autowired
     private OrderService orderService;
 
-
-    // =========================================================
-    // ADD ORDER
-    // =========================================================
-
-    /*
-     * ADMIN, SALESPERSON and DEALER
-     * can create orders.
-     */
     @PostMapping
     @PreAuthorize("hasAnyRole('ADMIN', 'SALESPERSON', 'DEALER')")
     public ResponseEntity<String> addOrder(
@@ -43,10 +33,6 @@ public class OrderController {
                 "Order Added Successfully"
         );
     }
-
-
-    // =========================================================
-    // GET ALL ORDERS
     // =========================================================
 
     /*
